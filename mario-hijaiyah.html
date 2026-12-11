@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HURUF HIJAIYAH MARIO — Permainan Pendidikan Islam Chibi Kawaii</title>
+  <style>
+    /* =========================================================================
+       1. CSS DESIGN TOKENS & CHIBI KAWAII THEME (SELF-CONTAINED, ZERO CDN)
+       ========================================================================= */
+    :root {
+      --sky-top: #7dd3fc;
+      --sky-bottom: #e0f2fe;
+      --mint-primary: #34d399;
+      --mint-dark: #059669;
+      --coral-pink: #fb7185;
+      --coral-dark: #e11d48;
+      --sunny-gold: #fbbf24;
+      --sunny-dark: #d97706;
+      --lavender: #a78bfa;
+      --lavender-dark: #7c3aed;
+      --cream: #fffbeb;
+      --ink-dark: #1e293b;
+      --ink-muted: #475569;
+      --white: #ffffff;
+      --shadow-soft: 0 8px 0 rgba(30, 41, 59, 0.16);
+      --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.18);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --font-main: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      --font-arabic: "Traditional Arabic", "Scheherazade New", "Amiri", "Geeza Pro", "Arial", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      font-family: var(--font-main);
+      color: var(--ink-dark);
+      touch-action: none;
+    }
+
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #87ceeb;
+    }
+
+    /* =========================================================================
+       2. CHIBI KAWAII BUTTONS & UI COMPONENTS
+       ========================================================================= */
+    .kawaii-btn {
+      appearance: none;
+      border: 3px solid var(--ink-dark);
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--ink-dark);
+      background: var(--sunny-gold);
+      box-shadow: 0 5px 0 var(--ink-dark);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .kawaii-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink-dark);
+    }
+
+    .kawaii-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink-dark);
+    }
+
+    .kawaii-btn:focus-visible {
+      outline: 4px solid #38bdf8;
+      outline-offset: 3px;
+    }
+
+    .kawaii-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-mint { background: var(--mint-primary); color: #064e3b; }
+    .btn-pink { background: var(--coral-pink); color: #fff; }
+    .btn-lavender { background: var(--lavender); color: #fff; }
+    .btn-cream { background: var(--cream); color: var(--ink-dark); }
+    .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink-dark); }
+
+    /* =========================================================================
+       3. HUD OVERLAY (TOP BAR)
+       ========================================================================= */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 14px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #hud.active {
+      display: flex;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid var(--ink-dark);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 0 rgba(30, 41, 59, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .hearts-box {
+      display: inline-flex;
+      gap: 3px;
+      font-size: 1.05rem;
+    }
+
+    .powerup-badge {
+      background: linear-gradient(135deg, #fde047, #f472b6);
+      color: var(--ink-dark);
+      animation: pulseBadge 1s infinite alternate;
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* =========================================================================
+       4. TOUCH CONTROLS (MOBILE & TABLET RESPONSIVE)
+       ========================================================================= */
+    #touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    #touch-controls.active {
+      display: flex;
+    }
+
+    .touch-cluster {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3.5px solid var(--ink-dark);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 0 rgba(30, 41, 59, 0.45);
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .touch-btn.jump-btn {
+      width: 78px;
+      height: 78px;
+      background: rgba(251, 191, 36, 0.92);
+      font-size: 1.15rem;
+    }
+
+    .touch-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(30, 41, 59, 0.45);
+      background: #fde047;
+    }
+
+    /* =========================================================================
+       5. MODAL OVERLAYS (MENU, QUESTION, PAUSE, SUMMARY, ALIF-YA KAMUS)
+       ========================================================================= */
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 25;
+      overflow-y: auto;
+    }
+
+    .overlay-backdrop.active {
+      display: flex;
+    }
+
+    .kawaii-card {
+      background: var(--cream);
+      border: 4px solid var(--ink-dark);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 10px 0 var(--ink-dark), var(--shadow-card);
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      position: relative;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .game-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.65rem);
+      font-weight: 900;
+      text-align: center;
+      margin: 0 0 6px;
+      color: #e11d48;
+      text-shadow: 3px 3px 0 #fde047, -1px -1px 0 var(--ink-dark), 1px -1px 0 var(--ink-dark), -1px 1px 0 var(--ink-dark), 1px 1px 0 var(--ink-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+
+    /* Level Cards Grid */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .level-card {
+      background: var(--white);
+      border: 3px solid var(--ink-dark);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 5px 0 var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .level-card.locked {
+      background: #e2e8f0;
+      opacity: 0.78;
+    }
+
+    .arabic-hero {
+      font-family: var(--font-arabic);
+      font-size: 3.1rem;
+      line-height: 1.25;
+      color: #0f172a;
+      background: #fef3c7;
+      border: 3px dashed #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 8px 18px;
+      display: inline-block;
+      margin: 6px auto;
+      direction: rtl;
+    }
+
+    /* Question Modal Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: var(--white);
+      border: 3px solid var(--ink-dark);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-family: var(--font-main);
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink-dark);
+      transition: transform 0.1s, background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #fef9c3;
+      transform: translateY(-2px);
+    }
+
+    .option-btn.correct {
+      background: #86efac !important;
+      border-color: #15803d;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: #fecdd3 !important;
+      border-color: #be123c;
+      color: #881337;
+    }
+
+    .arabic-opt {
+      font-family: var(--font-arabic);
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--ink-dark);
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.good {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .feedback-banner.try {
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    /* Hijaiyah Reference Grid (Alif to Ya) */
+    .hijaiyah-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 10px;
+      direction: rtl;
+      margin: 14px 0;
+    }
+
+    .letter-tile {
+      background: var(--white);
+      border: 2.5px solid var(--ink-dark);
+      border-radius: var(--radius-md);
+      padding: 8px 4px;
+      text-align: center;
+      box-shadow: 0 3px 0 var(--ink-dark);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .letter-tile:hover {
+      transform: scale(1.07);
+      background: #fef08a;
+    }
+
+    .letter-tile .ar {
+      font-family: var(--font-arabic);
+      font-size: 2rem;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .letter-tile .rumi {
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--coral-dark);
+      direction: ltr;
+      display: block;
+    }
+
+    /* Tabs inside Menu */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .badge-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .badge-item {
+      background: var(--white);
+      border: 2.5px solid var(--ink-dark);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.5;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      background: #fef9c3;
+    }
+
+    table.lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2.5px solid var(--ink-dark);
+    }
+
+    table.lb-table th, table.lb-table td {
+      padding: 9px 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    table.lb-table th {
+      background: #fde047;
+      font-weight: 900;
+    }
+
+    /* Floating Toast Notification */
+    #toast-msg {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #fef08a;
+      border: 3px solid var(--ink-dark);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 5px 0 var(--ink-dark);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- MAIN HTML5 GAME CANVAS -->
+    <canvas id="game-canvas" aria-label="Kanvas Permainan Huruf Hijaiyah Mario"></canvas>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast-msg" role="status" aria-live="polite"></div>
+
+    <!-- TOP HEADS-UP DISPLAY (HUD) -->
+    <header id="hud" aria-label="Status Permainan">
+      <div class="hud-group">
+        <div class="hud-pill" id="hud-level">Tahap 1: Taman Alif</div>
+        <div class="hud-pill" aria-label="Nyawa Pemain">
+          <span>Nyawa:</span>
+          <span class="hearts-box" id="hud-hearts">❤️❤️❤️❤️❤️</span>
+        </div>
+        <div class="hud-pill powerup-badge" id="hud-powerup" style="display:none;">⭐ Perisai!</div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill" id="hud-progress">❓ Soalan: 0/10</div>
+        <div class="hud-pill" id="hud-score">🏆 Markah: 0</div>
+        <div class="hud-pill" id="hud-timer">⏱️ 00:00</div>
+        <button class="kawaii-btn btn-cream btn-sm" id="btn-hud-mute" type="button" aria-label="Tukar Bunyi">🔊</button>
+        <button class="kawaii-btn btn-pink btn-sm" id="btn-hud-pause" type="button" aria-label="Jeda Permainan">⏸️ Jeda</button>
+      </div>
+    </header>
+
+    <!-- RESPONSIVE ON-SCREEN TOUCH CONTROLS -->
+    <div id="touch-controls" aria-label="Kawalan Sentuh">
+      <div class="touch-cluster">
+        <button class="touch-btn" id="touch-left" type="button" aria-label="Gerak Kiri">◀</button>
+        <button class="touch-btn" id="touch-right" type="button" aria-label="Gerak Kanan">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button class="touch-btn jump-btn" id="touch-jump" type="button" aria-label="Lompat">LOMPAT<br>▲</button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1: MENU UTAMA (TITLE SCREEN, TABS, LEVEL SELECT)
+         ===================================================================== -->
+    <section class="overlay-backdrop active" id="modal-menu" aria-label="Menu Utama">
+      <div class="kawaii-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <span style="background:#dcfce7; border:2px solid #166534; color:#166534; font-weight:800; font-size:0.78rem; padding:3px 10px; border-radius:999px;">✨ Mod Luar Talian Sedia</span>
+          <button class="kawaii-btn btn-cream btn-sm" id="btn-menu-mute" type="button">🔊 Bunyi: Hidup</button>
+        </div>
+
+        <h1 class="game-title">🌟 HURUF HIJAIYAH MARIO 🌟</h1>
+        <p class="subtitle">Pengembaraan Chibi Kawaii Mengenal Huruf Alif (ا) Hingga Ya (ي)!</p>
+
+        <div class="tab-row" role="tablist">
+          <button class="kawaii-btn btn-mint btn-sm" data-tab="tab-levels" type="button">🎮 Pilih Tahap</button>
+          <button class="kawaii-btn btn-cream btn-sm" data-tab="tab-kamus" type="button">📖 Carta Alif – Ya</button>
+          <button class="kawaii-btn btn-cream btn-sm" data-tab="tab-guide" type="button">❓ Cara Bermain</button>
+          <button class="kawaii-btn btn-cream btn-sm" data-tab="tab-awards" type="button">🏅 Pencapaian & Rekod</button>
+        </div>
+
+        <!-- TAB A: PILIH TAHAP -->
+        <div id="tab-levels" class="menu-tab">
+          <div class="level-grid" id="level-cards-container"></div>
+          <div style="text-align:center; font-size:0.88rem; color:var(--ink-muted); font-weight:700;">
+            💡 Tip: Lompat dan tanduk kotak tanda soal <strong>[ ? ]</strong> untuk menjawab soalan Pendidikan Islam (100 markah setiap jawapan betul pertama)!
+          </div>
+        </div>
+
+        <!-- TAB B: CARTA HURUF HIJAIYAH (ALIF - YA) -->
+        <div id="tab-kamus" class="menu-tab" style="display:none;">
+          <div style="text-align:center; font-weight:800; margin-bottom:6px;">
+            Klik mana-mana huruf Hijaiyah di bawah untuk mendengar bunyi ceria & melihat sebutannya!
+          </div>
+          <div class="hijaiyah-grid" id="hijaiyah-chart-grid"></div>
+        </div>
+
+        <!-- TAB C: CARA BERMAIN -->
+        <div id="tab-guide" class="menu-tab" style="display:none;">
+          <div style="background:#fff; border:3px solid var(--ink-dark); border-radius:16px; padding:14px; line-height:1.6; font-weight:700;">
+            <p style="margin-top:0;">🎯 <strong>Objektif Utama:</strong> Bantu wira Chibi mengembara hingga ke bendera penamat sambil menjawab kesemua <strong>10 Soalan Huruf Hijaiyah</strong> di setiap tahap.</p>
+            <ul style="padding-left:20px; margin:8px 0;">
+              <li>⬅️ ➡️ <strong>Bergerak:</strong> Tekan kekunci <code>Anak Panah Kiri/Kanan</code> atau <code>A / D</code> (atau butang sentuh di skrin).</li>
+              <li>⬆️ <strong>Melompat:</strong> Tekan <code>Space</code>, <code>Anak Panah Atas</code>, atau <code>W</code>.</li>
+              <li>❓ <strong>Kotak Soalan:</strong> Lompat dari bawah kotak emas <strong>[ ? ]</strong> untuk membuka soalan. Jawapan betul pertama memberi <strong>+100 markah pembelajaran</strong>!</li>
+              <li>🐢 <strong>Kura-kura Kawaii:</strong> Elakkan melanggar kura-kura dari tepi (tolak 1 nyawa daripada 5 nyawa). Lompat di atas cengkerangnya untuk mengalahkannya (+50 bonus)!</li>
+              <li>⭐ <strong>Kuasa Tambahan (Power-Up):</strong> Kutip <em>Perisai Bintang</em> (kebal sementara), <em>Hati Ekstra</em> (+1 nyawa), dan <em>Lompat Tinggi</em>!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TAB D: PENCAPAIAN & PAPAN MARKAH TEMPATAN -->
+        <div id="tab-awards" class="menu-tab" style="display:none;">
+          <h3 style="margin:4px 0 8px;">🏅 Lencana Pencapaian</h3>
+          <div class="badge-list" id="achievements-container"></div>
+          <h3 style="margin:16px 0 8px;">🏆 Papan Markah Tempatan (Top 5)</h3>
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Pemain</th>
+                <th>Markah Pembelajaran</th>
+                <th>Jumlah Markah</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+          <div style="margin-top:12px; text-align:right;">
+            <button class="kawaii-btn btn-pink btn-sm" id="btn-reset-save" type="button">🗑️ Set Semula Rekod</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODAL 2: SOALAN PENDIDIKAN ISLAM (HURUF HIJAIYAH)
+         ===================================================================== -->
+    <section class="overlay-backdrop" id="modal-question" aria-label="Soalan Huruf Hijaiyah">
+      <div class="kawaii-card" style="max-width:600px; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="hud-pill" id="q-badge-num" style="background:#fef08a;">Soalan 1 / 10</span>
+          <span class="hud-pill" id="q-badge-status" style="background:#dcfce7;">+100 Markah</span>
+        </div>
+
+        <h2 id="q-prompt-text" style="font-size:1.25rem; margin:14px 0 6px; line-height:1.4;">Apakah nama huruf Hijaiyah ini?</h2>
+        <div class="arabic-hero" id="q-arabic-display">ا</div>
+
+        <div>
+          <button class="kawaii-btn btn-lavender btn-sm" id="btn-q-hint" type="button">💡 Petunjuk</button>
+        </div>
+        <div id="q-hint-box" style="display:none; margin-top:8px; background:#ede9fe; border:2px solid #7c3aed; border-radius:12px; padding:8px 12px; font-weight:700; color:#4c1d95; font-size:0.92rem;"></div>
+
+        <div class="options-grid" id="q-options-container"></div>
+
+        <div class="feedback-banner" id="q-feedback-box"></div>
+
+        <div style="margin-top:14px;">
+          <button class="kawaii-btn btn-mint" id="btn-q-continue" type="button" style="display:none;">Teruskan Pengembaraan ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODAL 3: JEDA (PAUSE & RESUME)
+         ===================================================================== -->
+    <section class="overlay-backdrop" id="modal-pause" aria-label="Permainan Dijeda">
+      <div class="kawaii-card" style="max-width:440px; text-align:center;">
+        <h2 style="font-size:1.8rem; margin:0 0 8px;">⏸️ Permainan Dijeda</h2>
+        <p style="font-weight:700; color:var(--ink-muted); margin-bottom:18px;">Tarik nafas sekejap! Kemajuan tahap semasa anda selamat.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <button class="kawaii-btn btn-mint" id="btn-resume" type="button">▶️ Sambung Bermain</button>
+          <button class="kawaii-btn btn-cream" id="btn-restart-level" type="button">🔄 Mula Semula Tahap Ini</button>
+          <button class="kawaii-btn btn-pink" id="btn-quit-menu" type="button">🏠 Kembali ke Menu Utama</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODAL 4: TAMAT TAHAP / TAMAT PERMAINAN / GAME OVER SUMMARY
+         ===================================================================== -->
+    <section class="overlay-backdrop" id="modal-result" aria-label="Keputusan Tahap">
+      <div class="kawaii-card" style="max-width:580px; text-align:center;">
+        <div id="res-emoji" style="font-size:3.2rem; line-height:1;">🎉</div>
+        <h2 id="res-title" style="font-size:1.75rem; margin:8px 0 4px;">Tahniah! Tahap Selesai!</h2>
+        <p id="res-subtitle" style="font-weight:700; color:var(--ink-muted); margin:0 0 14px;"></p>
+
+        <div id="res-stats-box" style="background:#fff; border:3px solid var(--ink-dark); border-radius:16px; padding:14px; text-align:left; font-weight:800; line-height:1.8; margin-bottom:14px;"></div>
+
+        <!-- Name entry shown when game completed or high score achieved -->
+        <div id="res-name-entry" style="display:none; margin-bottom:14px; background:#fef9c3; border:2.5px solid var(--ink-dark); border-radius:14px; padding:10px;">
+          <label for="player-name-input" style="display:block; font-weight:800; margin-bottom:6px;">✍️ Masukkan Nama Wira untuk Papan Markah:</label>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <input id="player-name-input" type="text" maxlength="16" value="Adik Pintar" style="border:2.5px solid var(--ink-dark); border-radius:999px; padding:8px 14px; font-family:var(--font-main); font-weight:800; font-size:1rem; width:65%;" />
+            <button class="kawaii-btn btn-mint btn-sm" id="btn-save-lb" type="button">Simpan</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;" id="res-actions"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * HURUF HIJAIYAH MARIO — MODULAR HTML5 GAME ARCHITECTURE
+     * Modules:
+     *  1. AudioEngine       : Web Audio API procedural chiptune music & SFX
+     *  2. EducationalBank   : 29 Huruf Hijaiyah (Alif–Ya) + 30 Progressive Questions
+     *  3. StorageManager    : Safe localStorage persistence with memory fallback
+     *  4. LevelFactory      : 3 Progressive Mario-style platforming levels
+     *  5. Renderer          : Chibi Kawaii 2D procedural vector/canvas graphics
+     *  6. GameEngine        : Physics, Kura-kura AI, State Machine & Loop
+     * =========================================================================
+     */
+
+    /* =========================================================================
+       MODULE 1: PROCEDURAL WEB AUDIO ENGINE (CLASSIC MARIO CHIPTUNE + SFX)
+       ========================================================================= */
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingBgm = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      setMuted(muteState) {
+        this.muted = Boolean(muteState);
+        if (this.muted) {
+          this.stopBgm();
+        } else if (this.isPlayingBgm) {
+          this.startBgm();
+        }
+      }
+
+      playTone(freq, duration = 0.14, type = "square", volume = 0.12, delay = 0, slideTo = null) {
+        if (this.muted || !freq) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // Classic Mario Jump: fast upward square sweep
+      playJump() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(590, now + 0.16);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      // Block Bump + Cheerful Ding-Ding
+      playBlockBump() {
+        this.playTone(150, 0.07, "triangle", 0.18, 0, 95);
+        this.playTone(987.77, 0.07, "square", 0.1, 0.05);
+        this.playTone(1318.51, 0.14, "square", 0.1, 0.11);
+      }
+
+      // Classic Mario Coin Sound (B5 -> E6)
+      playStarCollect() {
+        this.playTone(987.77, 0.075, "square", 0.11, 0);
+        this.playTone(1318.51, 0.24, "square", 0.11, 0.07);
+      }
+
+      // Classic 1-Up / Power-Up Arpeggio
+      playPowerup() {
+        const notes = [329.63, 392.00, 659.25, 523.25, 587.33, 783.99];
+        notes.forEach((n, idx) => this.playTone(n, 0.1, "square", 0.11, idx * 0.075));
+      }
+
+      // Crisp Koopa / Kura-Kura Stomp
+      playStomp() {
+        this.playTone(260, 0.05, "square", 0.15, 0, 110);
+        this.playTone(580, 0.09, "triangle", 0.16, 0.04, 760);
+      }
+
+      // Classic Mario Pipe / Shrink 3-step Descending Sound
+      playHurt() {
+        const steps = [493.88, 392.00, 329.63, 246.94];
+        steps.forEach((n, i) => {
+          this.playTone(n, 0.09, "sawtooth", 0.12, i * 0.075, n * 0.85);
+        });
+      }
+
+      // Correct Answer: Coin + Victory Sparkle
+      playCorrect() {
+        this.playTone(987.77, 0.07, "square", 0.12, 0);
+        this.playTone(1318.51, 0.18, "square", 0.12, 0.07);
+        this.playTone(1567.98, 0.22, "triangle", 0.14, 0.16);
+      }
+
+      playWrong() {
+        this.playTone(261.63, 0.13, "triangle", 0.14, 0);
+        this.playTone(220.00, 0.2, "triangle", 0.14, 0.12);
+      }
+
+      // Flagpole Slide + Classic Mario Stage Clear Fanfare!
+      playLevelWin() {
+        // Flagpole descending slide
+        this.playTone(784, 0.28, "square", 0.1, 0, 392);
+        // Classic Stage Clear Triplet Fanfare
+        const fanfare = [
+          { f: 196.00, t: 0.30, d: 0.11 },
+          { f: 261.63, t: 0.42, d: 0.11 },
+          { f: 329.63, t: 0.54, d: 0.11 },
+          { f: 392.00, t: 0.66, d: 0.11 },
+          { f: 523.25, t: 0.78, d: 0.11 },
+          { f: 659.25, t: 0.90, d: 0.11 },
+          { f: 783.99, t: 1.02, d: 0.26 },
+          { f: 659.25, t: 1.30, d: 0.24 },
+
+          { f: 207.65, t: 1.58, d: 0.11 },
+          { f: 261.63, t: 1.70, d: 0.11 },
+          { f: 311.13, t: 1.82, d: 0.11 },
+          { f: 415.30, t: 1.94, d: 0.11 },
+          { f: 523.25, t: 2.06, d: 0.11 },
+          { f: 622.25, t: 2.18, d: 0.11 },
+          { f: 830.61, t: 2.30, d: 0.26 },
+          { f: 622.25, t: 2.58, d: 0.24 },
+
+          { f: 233.08, t: 2.86, d: 0.11 },
+          { f: 293.66, t: 2.98, d: 0.11 },
+          { f: 349.23, t: 3.10, d: 0.11 },
+          { f: 466.16, t: 3.22, d: 0.11 },
+          { f: 587.33, t: 3.34, d: 0.11 },
+          { f: 698.46, t: 3.46, d: 0.11 },
+          { f: 932.33, t: 3.58, d: 0.28 },
+          { f: 932.33, t: 3.90, d: 0.11 },
+          { f: 932.33, t: 4.04, d: 0.11 },
+          { f: 932.33, t: 4.18, d: 0.11 },
+          { f: 1046.50, t: 4.34, d: 0.45 }
+        ];
+        fanfare.forEach(n => {
+          this.playTone(n.f, n.d, "square", 0.11, n.t);
+          this.playTone(n.f * 0.5, n.d, "triangle", 0.09, n.t);
+        });
+      }
+
+      playLetterChime(index) {
+        const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
+        const freq = scale[index % scale.length];
+        this.playTone(freq, 0.14, "square", 0.09, 0);
+        this.playTone(freq * 1.25, 0.18, "triangle", 0.11, 0.06);
+      }
+
+      // Dual-Channel Mario Overworld Chiptune Loop (Lead + Bassline)
+      startBgm() {
+        this.isPlayingBgm = true;
+        if (this.muted) return;
+        this.unlock();
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+
+        // Iconic Super Mario Overworld-inspired upbeat melody + bouncing bass
+        const lead = [
+          659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0,
+          783.99, 0, 0, 0, 392.00, 0, 0, 0,
+          523.25, 0, 0, 392.00, 0, 0, 329.63, 0,
+          440.00, 0, 493.88, 0, 466.16, 440.00, 0, 0,
+          392.00, 659.25, 783.99, 880.00, 0, 698.46, 783.99, 0,
+          659.25, 0, 523.25, 587.33, 493.88, 0, 0, 0
+        ];
+
+        const bass = [
+          130.81, 130.81, 0, 130.81, 0, 130.81, 130.81, 0,
+          196.00, 0, 0, 0, 98.00, 0, 0, 0,
+          130.81, 0, 0, 98.00, 0, 0, 82.41, 0,
+          110.00, 0, 123.47, 0, 116.54, 110.00, 0, 0,
+          98.00, 164.81, 196.00, 220.00, 0, 174.61, 196.00, 0,
+          164.81, 0, 130.81, 146.83, 123.47, 0, 0, 0
+        ];
+
+        this.bgmStep = 0;
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.isPlayingBgm) return;
+          const idx = this.bgmStep % lead.length;
+          if (lead[idx] > 0) {
+            this.playTone(lead[idx], 0.12, "square", 0.036, 0);
+          }
+          if (bass[idx] > 0) {
+            this.playTone(bass[idx], 0.14, "triangle", 0.055, 0);
+          }
+          this.bgmStep++;
+        }, 165);
+      }
+
+      stopBgm() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODULE 2: EDUCATIONAL CONTENT BANK (ALIF TO YA — 29 LETTERS & 30 TASKS)
+       ========================================================================= */
+    const HIJAIYAH_LETTERS = [
+      { ar: "ا", rumi: "Alif", dots: 0, order: 1 },
+      { ar: "ب", rumi: "Ba", dots: 1, order: 2 },
+      { ar: "ت", rumi: "Ta", dots: 2, order: 3 },
+      { ar: "ث", rumi: "Tsa", dots: 3, order: 4 },
+      { ar: "ج", rumi: "Jim", dots: 1, order: 5 },
+      { ar: "ح", rumi: "Ha", dots: 0, order: 6 },
+      { ar: "خ", rumi: "Kho", dots: 1, order: 7 },
+      { ar: "د", rumi: "Dal", dots: 0, order: 8 },
+      { ar: "ذ", rumi: "Dzal", dots: 1, order: 9 },
+      { ar: "ر", rumi: "Ro", dots: 0, order: 10 },
+      { ar: "ز", rumi: "Zai", dots: 1, order: 11 },
+      { ar: "س", rumi: "Sin", dots: 0, order: 12 },
+      { ar: "ش", rumi: "Syin", dots: 3, order: 13 },
+      { ar: "ص", rumi: "Sod", dots: 0, order: 14 },
+      { ar: "ض", rumi: "Dhod", dots: 1, order: 15 },
+      { ar: "ط", rumi: "Tho", dots: 0, order: 16 },
+      { ar: "ظ", rumi: "Zho", dots: 1, order: 17 },
+      { ar: "ع", rumi: "Ain", dots: 0, order: 18 },
+      { ar: "غ", rumi: "Ghain", dots: 1, order: 19 },
+      { ar: "ف", rumi: "Fa", dots: 1, order: 20 },
+      { ar: "ق", rumi: "Qof", dots: 2, order: 21 },
+      { ar: "ك", rumi: "Kaf", dots: 0, order: 22 },
+      { ar: "ل", rumi: "Lam", dots: 0, order: 23 },
+      { ar: "م", rumi: "Mim", dots: 0, order: 24 },
+      { ar: "ن", rumi: "Nun", dots: 1, order: 25 },
+      { ar: "و", rumi: "Wau", dots: 0, order: 26 },
+      { ar: "هـ", rumi: "Ha Simpul", dots: 0, order: 27 },
+      { ar: "ء", rumi: "Hamzah", dots: 0, order: 28 },
+      { ar: "ي", rumi: "Ya", dots: 2, order: 29 }
+    ];
+
+    const EDUCATIONAL_LEVELS = [
+      {
+        id: 1,
+        name: "Tahap 1: Taman Alif",
+        rangeLabel: "Huruf ا (Alif) hingga ر (Ro)",
+        themeSkyTop: "#7dd3fc",
+        themeSkyBottom: "#e0f2fe",
+        hillColor: "#6ee7b7",
+        groundTop: "#34d399",
+        turtleSpeed: 68,
+        questions: [
+          {
+            prompt: "Apakah nama huruf Hijaiyah pertama yang tegak lurus ini?",
+            display: "ا",
+            options: ["Alif", "Ba", "Lam", "Dal"],
+            answer: 0,
+            hint: "Huruf ini berbentuk seperti batang lurus dan berada di kedudukan pertama.",
+            explanation: "Betul! Ini ialah huruf Alif (ا), huruf pertama dalam susunan Hijaiyah."
+          },
+          {
+            prompt: "Huruf manakah yang mempunyai SATU titik di bawah mangkuknya?",
+            display: "ب",
+            options: ["Ta", "Ba", "Tsa", "Nun"],
+            answer: 1,
+            hint: "Ingat petua: 'Bawah' bermula dengan huruf B — satu titik di bawah!",
+            explanation: "Syabas! Huruf Ba (ب) mempunyai 1 titik di bawah."
+          },
+          {
+            prompt: "Berapakah bilangan titik pada huruf Ta (ت) ini?",
+            display: "ت",
+            options: ["Tiada titik", "1 titik", "2 titik di atas", "3 titik di atas"],
+            answer: 2,
+            hint: "Lihat di bahagian dalam atas mangkuk huruf tersebut.",
+            explanation: "Tepat sekali! Huruf Ta (ت) mempunyai 2 titik di atas."
+          },
+          {
+            prompt: "Apakah sebutan bagi huruf Hijaiyah yang mempunyai 3 titik di atas ini?",
+            display: "ث",
+            options: ["Tsa", "Syin", "Ta", "Jim"],
+            answer: 0,
+            hint: "Bentuknya seperti huruf Ba dan Ta, tetapi bertitik tiga di atas.",
+            explanation: "Hebat! Ini ialah huruf Tsa (ث) dengan 3 titik di atas."
+          },
+          {
+            prompt: "Kenal pasti huruf yang mempunyai satu titik di tengah perutnya:",
+            display: "ج",
+            options: ["Ha (ح)", "Kho (خ)", "Jim (ج)", "Ain (ع)"],
+            answer: 2,
+            hint: "Huruf ini berbunyi seperti awal perkataan 'Jari'.",
+            explanation: "Bagus! Huruf Jim (ج) mempunyai 1 titik di tengah."
+          },
+          {
+            prompt: "Apakah nama huruf Hijaiyah yang bersih tanpa sebarang titik ini?",
+            display: "ح",
+            options: ["Jim", "Ha", "Kho", "Ro"],
+            answer: 1,
+            hint: "Bentuknya sama seperti Jim dan Kho, tetapi tiada titik langsung.",
+            explanation: "Betul! Ini ialah huruf Ha (ح) yang tiada titik."
+          },
+          {
+            prompt: "Huruf manakah mempunyai satu titik di atas kepalanya?",
+            display: "خ",
+            options: ["Ha", "Jim", "Kho", "Dzal"],
+            answer: 2,
+            hint: "Bunyinya seperti awal perkataan 'Khabar'.",
+            explanation: "Cemerlang! Huruf Kho (خ) mempunyai 1 titik di atas."
+          },
+          {
+            prompt: "Apakah bunyi huruf Dal (د) apabila diberi baris atas (Fathah)?",
+            display: "دَ",
+            options: ["Di", "Du", "Da", "Ba"],
+            answer: 2,
+            hint: "Tanda garis kecil di atas huruf berbunyi 'a'.",
+            explanation: "Tepat! Dal berbaris atas (دَ) dibaca 'Da'."
+          },
+          {
+            prompt: "Apakah nama huruf bertitik satu di atas yang menyerupai huruf Dal ini?",
+            display: "ذ",
+            options: ["Dal", "Ro", "Zai", "Dzal"],
+            answer: 3,
+            hint: "Selepas huruf Dal ialah huruf...",
+            explanation: "Pandai! Ini ialah huruf Dzal (ذ)."
+          },
+          {
+            prompt: "Lengkapkan urutan akhir Taman Alif: د ، ذ ، ...",
+            display: "ر",
+            options: ["Ro (ر)", "Wau (و)", "Alif (ا)", "Mim (م)"],
+            answer: 0,
+            hint: "Bentuknya melengkung seperti bulan sabit tanpa titik.",
+            explanation: "Tahniah! Huruf ke-10 ialah Ro (ر). Anda sedia ke Tahap 2!"
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "Tahap 2: Lembah Sin",
+        rangeLabel: "Huruf ز (Zai) hingga ف (Fa)",
+        themeSkyTop: "#fbcfe8",
+        themeSkyBottom: "#fef3c7",
+        hillColor: "#86efac",
+        groundTop: "#10b981",
+        turtleSpeed: 88,
+        questions: [
+          {
+            prompt: "Apakah nama huruf melengkung yang mempunyai 1 titik di atas ini?",
+            display: "ز",
+            options: ["Ro", "Zai", "Dzal", "Nun"],
+            answer: 1,
+            hint: "Bentuknya sama seperti Ro (ر) tetapi ada satu titik di atas.",
+            explanation: "Betul! Ini ialah huruf Zai (ز)."
+          },
+          {
+            prompt: "Huruf manakah mempunyai 3 gigi kecil dan TIADA titik?",
+            display: "س",
+            options: ["Syin (ش)", "Sin (س)", "Sod (ص)", "Ta (ت)"],
+            answer: 1,
+            hint: "Bunyinya seperti awal perkataan 'Saya'.",
+            explanation: "Syabas! Huruf Sin (س) mempunyai 3 gigi dan tiada titik."
+          },
+          {
+            prompt: "Berapakah titik pada huruf Syin (ش) ini?",
+            display: "ش",
+            options: ["1 titik", "2 titik", "3 titik di atas", "Tiada titik"],
+            answer: 2,
+            hint: "Kira titik yang tersusun seperti piramid kecil di atas gigi huruf.",
+            explanation: "Tepat! Huruf Syin (ش) mempunyai 3 titik di atas."
+          },
+          {
+            prompt: "Pilih nama yang betul bagi huruf Hijaiyah ini:",
+            display: "ص",
+            options: ["Sod", "Dhod", "Tho", "Sin"],
+            answer: 0,
+            hint: "Huruf ini tidak bertitik dan mempunyai kepala bujur.",
+            explanation: "Bagus! Ini ialah huruf Sod (ص)."
+          },
+          {
+            prompt: "Apakah perbezaan huruf Dhod (ض) berbanding huruf Sod (ص)?",
+            display: "ض",
+            options: ["Ada 1 titik di atas", "Ada 2 titik di bawah", "Tiada mangkuk", "Berbentuk bulat"],
+            answer: 0,
+            hint: "Perhatikan bahagian atas kepala huruf ض.",
+            explanation: "Betul! Dhod (ض) mempunyai 1 titik di atas manakala Sod tiada titik."
+          },
+          {
+            prompt: "Apakah nama huruf yang bertiang tegak di atas kepala bujur ini?",
+            display: "ط",
+            options: ["Zho", "Tho", "Sod", "Lam"],
+            answer: 1,
+            hint: "Huruf ini tiada titik dan berbunyi 'Tho'.",
+            explanation: "Cemerlang! Ini ialah huruf Tho (ط)."
+          },
+          {
+            prompt: "Apakah sebutan bagi huruf bertitik satu ini?",
+            display: "ظ",
+            options: ["Tho", "Zho", "Dzal", "Zai"],
+            answer: 1,
+            hint: "Pasangan kepada huruf Tho (ط), tetapi bertitik satu.",
+            explanation: "Pandai! Ini ialah huruf Zho (ظ)."
+          },
+          {
+            prompt: "Huruf manakah yang berbentuk seperti kepala terbuka ke kanan tanpa titik?",
+            display: "ع",
+            options: ["Ghain (غ)", "Ain (ع)", "Hamzah (ء)", "Ha (ح)"],
+            answer: 1,
+            hint: "Bunyinya 'Ain' dan tiada titik di atasnya.",
+            explanation: "Tepat sekali! Ini ialah huruf Ain (ع)."
+          },
+          {
+            prompt: "Apakah nama huruf pasangan Ain yang mempunyai 1 titik di atas?",
+            display: "غ",
+            options: ["Ain", "Fa", "Qof", "Ghain"],
+            answer: 3,
+            hint: "Bunyinya 'Ghain'.",
+            explanation: "Hebat! Huruf Ghain (غ) mempunyai 1 titik di atas."
+          },
+          {
+            prompt: "Apakah bunyi huruf Fa (ف) apabila berbaris bawah (Kasrah)?",
+            display: "فِ",
+            options: ["Fa", "Fi", "Fu", "Qi"],
+            answer: 1,
+            hint: "Tanda baris di bawah berbunyi 'i'.",
+            explanation: "Tahniah! Fa berbaris bawah (فِ) dibaca 'Fi'. Teruskan ke Tahap 3!"
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Tahap 3: Puncak Ya",
+        rangeLabel: "Huruf ق (Qof) hingga ي (Ya)",
+        themeSkyTop: "#c4b5fd",
+        themeSkyBottom: "#e0e7ff",
+        hillColor: "#67e8f9",
+        groundTop: "#0ea5e9",
+        turtleSpeed: 108,
+        questions: [
+          {
+            prompt: "Berapakah titik yang terdapat pada kepala huruf Qof (ق)?",
+            display: "ق",
+            options: ["1 titik", "2 titik di atas", "3 titik", "Tiada titik"],
+            answer: 1,
+            hint: "Fa (ف) ada 1 titik, manakala Qof (ق) ada...",
+            explanation: "Betul! Huruf Qof (ق) mempunyai 2 titik di atas."
+          },
+          {
+            prompt: "Apakah nama huruf Hijaiyah yang mempunyai simbol Hamzah kecil di tengahnya ini?",
+            display: "ك",
+            options: ["Lam", "Kaf", "Dal", "Ba"],
+            answer: 1,
+            hint: "Bunyinya seperti awal perkataan 'Kawan'.",
+            explanation: "Syabas! Ini ialah huruf Kaf (ك)."
+          },
+          {
+            prompt: "Huruf manakah berbentuk seperti mata kail panjang dan berbunyi 'Lam'?",
+            display: "ل",
+            options: ["Alif (ا)", "Lam (ل)", "Nun (ن)", "Kaf (ك)"],
+            answer: 1,
+            hint: "Ia seperti huruf Alif tetapi melengkung ke kiri di bahagian bawah.",
+            explanation: "Tepat! Ini ialah huruf Lam (ل)."
+          },
+          {
+            prompt: "Apakah nama huruf berkepala bulat kecil dengan ekor ke bawah ini?",
+            display: "م",
+            options: ["Mim", "Wau", "Fa", "Ha"],
+            answer: 0,
+            hint: "Bunyinya seperti awal perkataan 'Makan'.",
+            explanation: "Bagus! Ini ialah huruf Mim (م)."
+          },
+          {
+            prompt: "Huruf manakah berbentuk mangkuk dalam dengan 1 titik di tengah atas?",
+            display: "ن",
+            options: ["Ba (ب)", "Nun (ن)", "Ta (ت)", "Dzal (ذ)"],
+            answer: 1,
+            hint: "Bunyinya seperti awal perkataan 'Nasi'.",
+            explanation: "Cemerlang! Ini ialah huruf Nun (ن)."
+          },
+          {
+            prompt: "Apakah bunyi huruf Wau (و) apabila berbaris depan (Dhommah)?",
+            display: "وُ",
+            options: ["Wa", "Wi", "Wu", "Yu"],
+            answer: 2,
+            hint: "Tanda seperti huruf wau kecil di atas berbunyi 'u'.",
+            explanation: "Pandai! Wau berbaris depan (وُ) dibaca 'Wu'."
+          },
+          {
+            prompt: "Apakah nama huruf bulat bersimpul yang terletak selepas huruf Wau?",
+            display: "هـ",
+            options: ["Mim", "Ha Simpul (هـ)", "Ta Marbutah", "Ain"],
+            answer: 1,
+            hint: "Sebutannya lembut dari dada: 'Ha'.",
+            explanation: "Betul! Ini ialah huruf Ha (هـ)."
+          },
+          {
+            prompt: "Apakah nama simbol kecil yang sering duduk di atas atau di sebelah Alif ini?",
+            display: "ء",
+            options: ["Hamzah", "Ain", "Sukun", "Tasydid"],
+            answer: 0,
+            hint: "Namanya bermula dengan huruf H: Ham...",
+            explanation: "Tepat sekali! Ini ialah huruf Hamzah (ء)."
+          },
+          {
+            prompt: "Apakah huruf terakhir dalam susunan huruf Hijaiyah (mempunyai 2 titik di bawah)?",
+            display: "ي",
+            options: ["Nun (ن)", "Ya (ي)", "Ba (ب)", "Alif (ا)"],
+            answer: 1,
+            hint: "Dari Alif (ا) hingga...",
+            explanation: "Hebat! Huruf terakhir ialah Ya (ي) dengan 2 titik di bawah."
+          },
+          {
+            prompt: "Misi Akhir: Susunan lengkap huruf Hijaiyah bermula dengan ___ dan berakhir dengan ___.",
+            display: "ا ➔ ي",
+            options: ["Ba hingga Mim", "Alif hingga Ya", "Alif hingga Wau", "Sin hingga Ya"],
+            answer: 1,
+            hint: "Ingat tajuk permainan kita hari ini!",
+            explanation: "Allahuakbar, Tahniah! Anda telah menguasai huruf Hijaiyah dari Alif (ا) hingga Ya (ي)!"
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       MODULE 3: STORAGE MANAGER (LOCALSTORAGE + GRACEFUL MEMORY FALLBACK)
+       ========================================================================= */
+    class StorageManager {
+      constructor() {
+        this.storageKey = "huruf_hijaiyah_mario_save_v1";
+        this.memoryFallback = null;
+        this.defaultState = {
+          unlockedLevel: 1,
+          levelBestLearning: { 1: 0, 2: 0, 3: 0 },
+          levelBestTotal: { 1: 0, 2: 0, 3: 0 },
+          turtlesStomped: 0,
+          achievements: {
+            first_step: false,     // Jawab 1 soalan dengan betul
+            pakar_alif: false,     // Selesai Tahap 1
+            lembah_sin: false,     // Selesai Tahap 2
+            juara_hijaiyah: false, // Selesai Tahap 3 (Alif hingga Ya)
+            penakluk_kura: false,  // Kalahkan 5 kura-kura
+            tanpa_salah: false     // Skor pembelajaran penuh 1000 dalam satu tahap
+          },
+          leaderboard: [
+            { name: "Ustaz Kecil", learningScore: 2800, totalScore: 3450 },
+            { name: "Aisyah Humaira", learningScore: 2400, totalScore: 2900 },
+            { name: "Muhammad Rayyan", learningScore: 1900, totalScore: 2300 }
+          ]
+        };
+      }
+
+      load() {
+        try {
+          const raw = window.localStorage.getItem(this.storageKey);
+          if (!raw) return JSON.parse(JSON.stringify(this.defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(this.defaultState)),
+            ...parsed,
+            levelBestLearning: { ...this.defaultState.levelBestLearning, ...(parsed.levelBestLearning || {}) },
+            levelBestTotal: { ...this.defaultState.levelBestTotal, ...(parsed.levelBestTotal || {}) },
+            achievements: { ...this.defaultState.achievements, ...(parsed.achievements || {}) }
+          };
+        } catch (err) {
+          if (!this.memoryFallback) {
+            this.memoryFallback = JSON.parse(JSON.stringify(this.defaultState));
+          }
+          return this.memoryFallback;
+        }
+      }
+
+      save(data) {
+        this.memoryFallback = data;
+        try {
+          window.localStorage.setItem(this.storageKey, JSON.stringify(data));
+        } catch (err) {
+          // Graceful offline/private-mode fallback already stored in memoryFallback
+        }
+      }
+
+      reset() {
+        const fresh = JSON.parse(JSON.stringify(this.defaultState));
+        this.save(fresh);
+        return fresh;
+      }
+    }
+
+    /* =========================================================================
+       MODULE 4: LEVEL WORLD BUILDER (100% REACHABLE PLATFORMS & 10 QUESTION BLOCKS)
+       ========================================================================= */
+    function buildLevelWorld(levelIndex) {
+      const cfg = EDUCATIONAL_LEVELS[levelIndex];
+      const groundY = 460;
+      const worldWidth = 4850;
+
+      // Ground segments with forgiving gaps (max gap 75px; player jump span > 260px)
+      const platforms = [
+        { x: 0, y: groundY, w: 990, h: 140, type: "ground" },
+        { x: 1060, y: groundY, w: 930, h: 140, type: "ground" },
+        { x: 2065, y: groundY, w: 990, h: 140, type: "ground" },
+        { x: 3130, y: groundY, w: 950, h: 140, type: "ground" },
+        { x: 4155, y: groundY, w: 695, h: 140, type: "ground" }
+      ];
+
+      // Elevated pastel brick platforms positioned directly beneath higher question blocks
+      // Player jump height from ground (460) reaches ~335px; from brick (350) reaches ~225px!
+      const elevated = [
+        { x: 420, y: 355, w: 150, h: 26, type: "brick" },
+        { x: 760, y: 355, w: 160, h: 26, type: "brick" },
+        { x: 1240, y: 355, w: 170, h: 26, type: "brick" },
+        { x: 1630, y: 350, w: 160, h: 26, type: "brick" },
+        { x: 2250, y: 355, w: 180, h: 26, type: "brick" },
+        { x: 2690, y: 350, w: 170, h: 26, type: "brick" },
+        { x: 3330, y: 355, w: 170, h: 26, type: "brick" },
+        { x: 3750, y: 350, w: 170, h: 26, type: "brick" },
+        { x: 4290, y: 355, w: 160, h: 26, type: "brick" }
+      ];
+      platforms.push(...elevated);
+
+      // Cute Mario-style Warp Pipes (low enough to easily jump over from ground)
+      const pipes = [
+        { x: 615, y: groundY - 62, w: 60, h: 62 },
+        { x: 1480, y: groundY - 72, w: 60, h: 72 },
+        { x: 2520, y: groundY - 66, w: 60, h: 66 },
+        { x: 3570, y: groundY - 74, w: 60, h: 74 }
+      ];
+      pipes.forEach(p => platforms.push({ x: p.x, y: p.y, w: p.w, h: p.h, type: "pipe" }));
+
+      // 10 Educational Question Blocks guaranteed reachable (either 115px above ground OR 115px above brick platform)
+      const qPositions = [
+        { x: 260, y: 345 },  // Reachable directly from ground (460 - 345 = 115px)
+        { x: 472, y: 240 },  // Reachable from brick at y=355 (355 - 240 = 115px)
+        { x: 818, y: 240 },  // Reachable from brick at y=355
+        { x: 1302, y: 240 }, // Reachable from brick at y=355
+        { x: 1688, y: 235 }, // Reachable from brick at y=350
+        { x: 2318, y: 240 }, // Reachable from brick at y=355
+        { x: 2752, y: 235 }, // Reachable from brick at y=350
+        { x: 3392, y: 240 }, // Reachable from brick at y=355
+        { x: 3812, y: 235 }, // Reachable from brick at y=350
+        { x: 4348, y: 240 }  // Reachable from brick at y=355
+      ];
+
+      const questionBlocks = qPositions.map((pos, idx) => ({
+        id: idx,
+        x: pos.x,
+        y: pos.y,
+        w: 44,
+        h: 44,
+        answered: false,
+        firstAttemptClean: true,
+        bumpOffset: 0,
+        letterPreview: HIJAIYAH_LETTERS[(levelIndex * 10 + idx) % HIJAIYAH_LETTERS.length].ar
+      }));
+
+      // Special Power-Up Blocks (reachable directly from ground)
+      const powerBlocks = [
+        { x: 700, y: 345, w: 42, h: 42, used: false, powerType: "shield", bumpOffset: 0 },
+        { x: 1860, y: 345, w: 42, h: 42, used: false, powerType: "heart", bumpOffset: 0 },
+        { x: 3000, y: 345, w: 42, h: 42, used: false, powerType: "jump", bumpOffset: 0 }
+      ];
+
+      // Collectible Kawaii Stars (Bonus points)
+      const stars = [];
+      for (let i = 0; i < 24; i++) {
+        const sx = 220 + i * 185;
+        const sy = (i % 3 === 0) ? 260 : 395;
+        stars.push({ x: sx, y: sy, r: 14, collected: false, bobPhase: i * 0.6 });
+      }
+
+      // Cute Kura-Kura (Chibi Turtles) patrolling platforms
+      const turtleSpawns = [
+        { x: 440, minX: 120, maxX: 575 },
+        { x: 860, minX: 665, maxX: 965 },
+        { x: 1320, minX: 1080, maxX: 1455 },
+        { x: 1760, minX: 1545, maxX: 1965 },
+        { x: 2320, minX: 2090, maxX: 2495 },
+        { x: 2820, minX: 2585, maxX: 3035 },
+        { x: 3390, minX: 3160, maxX: 3545 },
+        { x: 3890, minX: 3635, maxX: 4065 }
+      ];
+
+      // Progressive difficulty: more turtles in higher levels
+      const activeTurtleCount = 5 + levelIndex * 2;
+      const turtles = turtleSpawns.slice(0, activeTurtleCount).map((t, idx) => ({
+        id: idx,
+        x: t.x,
+        y: groundY - 38,
+        w: 42,
+        h: 38,
+        vx: (idx % 2 === 0 ? 1 : -1) * cfg.turtleSpeed,
+        minX: t.minX,
+        maxX: t.maxX,
+        alive: true,
+        squashedTimer: 0,
+        walkPhase: idx * 0.8
+      }));
+
+      // Decorative fluffy clouds & pastel hills
+      const clouds = [];
+      for (let c = 0; c < 18; c++) {
+        clouds.push({
+          x: c * 310 + 80,
+          y: 55 + (c % 3) * 42,
+          scale: 0.8 + (c % 3) * 0.22
+        });
+      }
+
+      const hills = [];
+      for (let h = 0; h < 15; h++) {
+        hills.push({
+          x: h * 360 - 40,
+          w: 240 + (h % 2) * 90,
+          h: 110 + (h % 3) * 45
+        });
+      }
+
+      return {
+        config: cfg,
+        groundY,
+        worldWidth,
+        platforms,
+        pipes,
+        questionBlocks,
+        powerBlocks,
+        stars,
+        turtles,
+        clouds,
+        hills,
+        flagpole: { x: 4680, y: groundY - 240, h: 240 }
+      };
+    }
+
+    /* =========================================================================
+       MODULE 5: CHIBI KAWAII 2D CANVAS RENDERER
+       ========================================================================= */
+    class KawaiiRenderer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+      }
+
+      drawRoundRect(x, y, w, h, r, fill, stroke = "#1e293b", lineWidth = 3) {
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke && lineWidth > 0) {
+          ctx.lineWidth = lineWidth;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+      }
+
+      render(state, world, player, particles, floatingTexts, timeSec) {
+        const ctx = this.ctx;
+        const viewW = this.canvas.clientWidth;
+        const viewH = this.canvas.clientHeight;
+
+        // Scale world vertically so ground sits comfortably on all screen heights
+        const virtualH = 600;
+        const scale = viewH / virtualH;
+        const virtualW = viewW / scale;
+
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        // 1. Pastel Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, virtualH);
+        skyGrad.addColorStop(0, world.config.themeSkyTop);
+        skyGrad.addColorStop(1, world.config.themeSkyBottom);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, virtualW, virtualH);
+
+        // 2. Cute Smiling Sun in top right
+        this.drawKawaiiSun(virtualW - 110, 95, timeSec);
+
+        // Camera X calculation (centered smoothly on player)
+        const camX = Math.max(0, Math.min(world.worldWidth - virtualW, player.x - virtualW * 0.34));
+
+        // 3. Parallax Hills
+        ctx.save();
+        ctx.translate(-camX * 0.35, 0);
+        world.hills.forEach(hill => {
+          this.drawKawaiiHill(hill.x, world.groundY, hill.w, hill.h, world.config.hillColor);
+        });
+        ctx.restore();
+
+        // 4. Parallax Fluffy Clouds with cute faces
+        ctx.save();
+        ctx.translate(-camX * 0.2, 0);
+        world.clouds.forEach(cl => {
+          this.drawKawaiiCloud(cl.x, cl.y, cl.scale);
+        });
+        ctx.restore();
+
+        // 5. World Foreground Entities
+        ctx.save();
+        ctx.translate(-camX, 0);
+
+        // Platforms (Ground, Bricks, Pipes)
+        world.platforms.forEach(p => {
+          if (p.x + p.w < camX - 60 || p.x > camX + virtualW + 60) return;
+          if (p.type === "ground") {
+            this.drawRoundRect(p.x, p.y, p.w, p.h, [14, 14, 0, 0], "#f59e0b", "#1e293b", 3);
+            this.drawRoundRect(p.x, p.y, p.w, 24, [14, 14, 6, 6], world.config.groundTop, "#1e293b", 3);
+          } else if (p.type === "brick") {
+            this.drawRoundRect(p.x, p.y, p.w, p.h, 10, "#fda4af", "#1e293b", 3);
+            // Cute inner highlight
+            ctx.fillStyle = "rgba(255,255,255,0.45)";
+            ctx.fillRect(p.x + 8, p.y + 5, p.w - 16, 6);
+          } else if (p.type === "pipe") {
+            this.drawKawaiiPipe(p);
+          }
+        });
+
+        // Goal Flagpole & Castle Banner
+        this.drawGoalFlag(world.flagpole, timeSec);
+
+        // Collectible Stars
+        world.stars.forEach(st => {
+          if (st.collected) return;
+          const bobY = st.y + Math.sin(timeSec * 4 + st.bobPhase) * 5;
+          this.drawKawaiiStar(st.x, bobY, st.r, "#fde047");
+        });
+
+        // Power-up Question Blocks
+        world.powerBlocks.forEach(pb => {
+          this.drawPowerBlock(pb, timeSec);
+        });
+
+        // 10 Educational Hijaiyah Question Blocks
+        world.questionBlocks.forEach(qb => {
+          this.drawQuestionBlock(qb, timeSec);
+        });
+
+        // Kura-Kura (Cute Chibi Turtles)
+        world.turtles.forEach(t => {
+          if (!t.alive) return;
+          this.drawKawaiiKuraKura(t, timeSec);
+        });
+
+        // Chibi Player Character
+        this.drawChibiPlayer(player, timeSec);
+
+        // Helpful Wayfinder Arrow pointing to any skipped Question Block
+        const nextUnanswered = world.questionBlocks.find(b => !b.answered);
+        if (nextUnanswered && Math.abs(nextUnanswered.x - player.x) > 220) {
+          const dir = nextUnanswered.x > player.x ? 1 : -1;
+          const arrowX = player.x + player.w / 2 + dir * 48;
+          const arrowY = player.y - 18 + Math.sin(timeSec * 6) * 4;
+          ctx.save();
+          ctx.font = "900 13px 'Comic Sans MS', sans-serif";
+          ctx.textAlign = "center";
+          const label = dir > 0 ? `Soalan #${nextUnanswered.id + 1} ➔` : `⬅ Soalan #${nextUnanswered.id + 1}`;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#1e293b";
+          ctx.strokeText(label, arrowX, arrowY);
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(label, arrowX, arrowY);
+          ctx.restore();
+        }
+
+        // Particles & Floating Score Popups
+        particles.forEach(pt => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        floatingTexts.forEach(ft => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = "900 18px 'Comic Sans MS', sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#1e293b";
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      drawKawaiiSun(x, y, t) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(x, y);
+        // Sun rays
+        ctx.rotate(t * 0.25);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          this.drawRoundRect(-4, -56, 8, 14, 4, "#fde047", "#1e293b", 2);
+        }
+        ctx.rotate(-t * 0.25);
+        // Face circle
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.fillStyle = "#fde047";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+        // Cute eyes & rosy cheeks
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(-11, -4, 3.5, 0, Math.PI * 2);
+        ctx.arc(11, -4, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(-17, 4, 5, 0, Math.PI * 2);
+        ctx.arc(17, 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+        // Smile
+        ctx.beginPath();
+        ctx.arc(0, 3, 7, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawKawaiiHill(x, baseY, w, h, color) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, baseY);
+        ctx.quadraticCurveTo(x + w / 2, baseY - h * 1.6, x + w, baseY);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        // Decorative pastel spots on hill
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.45, baseY - h * 0.45, 14, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + w * 0.62, baseY - h * 0.28, 10, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawKawaiiCloud(x, y, scale) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        ctx.arc(-24, 6, 20, 0, Math.PI * 2);
+        ctx.arc(0, -4, 26, 0, Math.PI * 2);
+        ctx.arc(25, 6, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cover inner stroke lines
+        ctx.beginPath();
+        ctx.arc(-24, 6, 18.5, 0, Math.PI * 2);
+        ctx.arc(0, -4, 24.5, 0, Math.PI * 2);
+        ctx.arc(25, 6, 18.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny sleepy cute face
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(-8, 4, 2.5, 0, Math.PI * 2);
+        ctx.arc(8, 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawKawaiiPipe(p) {
+        // Pipe body
+        this.drawRoundRect(p.x + 5, p.y + 18, p.w - 10, p.h - 18, 4, "#34d399", "#1e293b", 3);
+        // Pipe rim
+        this.drawRoundRect(p.x, p.y, p.w, 22, 8, "#6ee7b7", "#1e293b", 3);
+        // Glossy highlight
+        this.ctx.fillStyle = "rgba(255,255,255,0.55)";
+        this.ctx.fillRect(p.x + 11, p.y + 24, 8, p.h - 28);
+      }
+
+      drawQuestionBlock(qb, t) {
+        const ctx = this.ctx;
+        const y = qb.y - qb.bumpOffset;
+        const bob = qb.answered ? 0 : Math.sin(t * 5 + qb.id) * 2.5;
+
+        ctx.save();
+        const fill = qb.answered ? "#cbd5e1" : "#fbbf24";
+        this.drawRoundRect(qb.x, y + bob, qb.w, qb.h, 11, fill, "#1e293b", 3);
+
+        // Corner rivets
+        ctx.fillStyle = "#1e293b";
+        [
+          [qb.x + 6, y + bob + 6],
+          [qb.x + qb.w - 6, y + bob + 6],
+          [qb.x + 6, y + bob + qb.h - 6],
+          [qb.x + qb.w - 6, y + bob + qb.h - 6]
+        ].forEach(([rx, ry]) => {
+          ctx.beginPath();
+          ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (qb.answered) {
+          ctx.font = "900 22px 'Traditional Arabic', serif";
+          ctx.fillStyle = "#059669";
+          ctx.fillText(qb.letterPreview, qb.x + qb.w / 2, y + bob + qb.h / 2 + 2);
+        } else {
+          ctx.font = "900 24px 'Comic Sans MS', sans-serif";
+          ctx.fillStyle = "#ffffff";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#1e293b";
+          ctx.strokeText("?", qb.x + qb.w / 2, y + bob + qb.h / 2 + 1);
+          ctx.fillText("?", qb.x + qb.w / 2, y + bob + qb.h / 2 + 1);
+        }
+        ctx.restore();
+      }
+
+      drawPowerBlock(pb, t) {
+        const ctx = this.ctx;
+        const y = pb.y - pb.bumpOffset;
+        const fill = pb.used ? "#cbd5e1" : "#f472b6";
+        this.drawRoundRect(pb.x, y, pb.w, pb.h, 12, fill, "#1e293b", 3);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "20px sans-serif";
+        const icon = pb.used ? "✓" : (pb.powerType === "shield" ? "⭐" : pb.powerType === "heart" ? "❤️" : "🚀");
+        ctx.fillText(icon, pb.x + pb.w / 2, y + pb.h / 2 + 1);
+      }
+
+      drawKawaiiStar(cx, cy, r, color) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
+          ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.48), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.48));
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        // Tiny glossy dot
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-3, -3, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawKawaiiKuraKura(turtle, t) {
+        const ctx = this.ctx;
+        const dir = turtle.vx >= 0 ? 1 : -1;
+        const squashY = turtle.squashedTimer > 0 ? 0.5 : 1;
+        const walkBob = Math.sin(t * 10 + turtle.walkPhase) * 2;
+
+        ctx.save();
+        ctx.translate(turtle.x + turtle.w / 2, turtle.y + turtle.h);
+        ctx.scale(dir, squashY);
+
+        // Cute little feet
+        const footSwing = Math.sin(t * 10 + turtle.walkPhase) * 4;
+        this.drawRoundRect(-14 + footSwing, -8, 11, 8, 4, "#fde047", "#1e293b", 2.5);
+        this.drawRoundRect(3 - footSwing, -8, 11, 8, 4, "#fde047", "#1e293b", 2.5);
+
+        // Chibi Dome Shell (Mint/Coral glossy pattern)
+        ctx.beginPath();
+        ctx.arc(-2, -16, 17, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fillStyle = "#10b981";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        // Shell Rim
+        this.drawRoundRect(-20, -18, 36, 7, 4, "#fef9c3", "#1e293b", 2.5);
+
+        // Glossy shell highlight
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.beginPath();
+        ctx.ellipse(-7, -25, 6, 3.5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chibi Head (Big & Cute)
+        if (turtle.squashedTimer <= 0) {
+          ctx.beginPath();
+          ctx.arc(16, -18 + walkBob, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#fef08a";
+          ctx.fill();
+          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = "#1e293b";
+          ctx.stroke();
+
+          // Big Glossy Kawaii Eye
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.arc(19, -20 + walkBob, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(20, -21 + walkBob, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rosy Cheek
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.arc(15, -15 + walkBob, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      drawChibiPlayer(player, t) {
+        const ctx = this.ctx;
+        // Blink during invulnerability frames
+        if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0) {
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(player.x + player.w / 2, player.y + player.h);
+        ctx.scale(player.facing * player.scaleX, player.scaleY);
+
+        // Active Shield Aura
+        if (player.shieldTimer > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, -26, 34 + Math.sin(t * 10) * 3, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#f59e0b";
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const runSwing = Math.abs(player.vx) > 10 && player.onGround ? Math.sin(t * 16) * 5 : 0;
+
+        // Cute Shoes
+        this.drawRoundRect(-13 + runSwing, -9, 11, 9, 4, "#78350f", "#1e293b", 2.5);
+        this.drawRoundRect(2 - runSwing, -9, 11, 9, 4, "#78350f", "#1e293b", 2.5);
+
+        // Chibi Overalls / Jubah Outfit (2-head proportion: compact cute torso)
+        this.drawRoundRect(-13, -25, 26, 18, 8, "#38bdf8", "#1e293b", 3);
+        this.drawRoundRect(-10, -24, 20, 10, 5, "#fb7185", "#1e293b", 2);
+
+        // Big Chibi Head (50% of total height for authentic Chibi Kawaii look)
+        ctx.beginPath();
+        ctx.arc(0, -37, 17, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffedd5";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        // Cute Chibi Cap / Kopiah with Star Emblem
+        ctx.beginPath();
+        ctx.arc(0, -41, 17.5, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fillStyle = "#e11d48";
+        ctx.fill();
+        ctx.stroke();
+        // Cap visor
+        this.drawRoundRect(2, -43, 18, 6, 3, "#e11d48", "#1e293b", 2.5);
+        // White badge on cap
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(6, -48, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big Glossy Kawaii Eyes
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.ellipse(7, -35, 3.3, 4.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Eye sparkle highlights
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(8.2, -36.8, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy Kawaii Cheeks
+        ctx.fillStyle = "#fda4af";
+        ctx.beginPath();
+        ctx.ellipse(2, -30, 4.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Happy Smile
+        ctx.beginPath();
+        ctx.arc(8, -30, 3.5, 0.1 * Math.PI, 0.85 * Math.PI);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      drawGoalFlag(flag, t) {
+        const ctx = this.ctx;
+        // Base pedestal
+        this.drawRoundRect(flag.x - 18, flag.y + flag.h - 18, 44, 18, 6, "#fbbf24", "#1e293b", 3);
+        // Pole
+        this.drawRoundRect(flag.x, flag.y, 8, flag.h - 16, 4, "#ffffff", "#1e293b", 3);
+        // Finial star
+        this.drawKawaiiStar(flag.x + 4, flag.y - 6, 14, "#fde047");
+
+        // Waving Kawaii Pennant Flag
+        const wave = Math.sin(t * 5) * 4;
+        ctx.beginPath();
+        ctx.moveTo(flag.x + 8, flag.y + 12);
+        ctx.quadraticCurveTo(flag.x + 48, flag.y + 18 + wave, flag.x + 84, flag.y + 34);
+        ctx.lineTo(flag.x + 8, flag.y + 58);
+        ctx.closePath();
+        ctx.fillStyle = "#34d399";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 13px 'Comic Sans MS', sans-serif";
+        ctx.fillText("TAMAT", flag.x + 14, flag.y + 40);
+      }
+    }
+
+    /* =========================================================================
+       MODULE 6: CORE GAME CONTROLLER (STATE MACHINE, PHYSICS & EDUCATIONAL FLOW)
+       ========================================================================= */
+    class GameController {
+      constructor() {
+        this.canvas = document.getElementById("game-canvas");
+        this.audio = new AudioEngine();
+        this.storage = new StorageManager();
+        this.saveData = this.storage.load();
+        this.renderer = new KawaiiRenderer(this.canvas);
+
+        // Valid game states: menu | playing | paused | question | level_complete | game_over | game_complete
+        this.state = "menu";
+        this.currentLevelIdx = 0;
+        this.world = null;
+
+        // Player state
+        this.player = this.createFreshPlayer();
+        this.lives = 5;
+        this.maxLives = 5;
+
+        // Scoring (strictly separated: base learning score max 3000 vs bonus score)
+        this.sessionLevelLearningScores = [0, 0, 0];
+        this.levelLearningScore = 0;
+        this.bonusScore = 0;
+        this.levelElapsedSec = 0;
+        this.activeQuestionBlock = null;
+        this.questionAnsweredInThisVisit = false;
+
+        // Visual juice
+        this.particles = [];
+        this.floatingTexts = [];
+        this.totalTime = 0;
+        this.lastFrameTime = 0;
+
+        // Input state
+        this.keys = { left: false, right: false, jump: false };
+        this.jumpPressedEdge = false;
+
+        this.bindDOM();
+        this.handleResize();
+        this.renderMenuUI();
+        this.startLoop();
+      }
+
+      createFreshPlayer() {
+        return {
+          x: 70,
+          y: 360,
+          w: 36,
+          h: 52,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          onGround: false,
+          scaleX: 1,
+          scaleY: 1,
+          invulnTimer: 0,
+          shieldTimer: 0,
+          superJumpTimer: 0
+        };
+      }
+
+      transitionTo(nextState) {
+        const validStates = ["menu", "playing", "paused", "question", "level_complete", "game_over", "game_complete"];
+        if (!validStates.includes(nextState)) return;
+        this.state = nextState;
+
+        // Sync modals & HUD visibility
+        const hud = document.getElementById("hud");
+        const touch = document.getElementById("touch-controls");
+        const modalMenu = document.getElementById("modal-menu");
+        const modalQ = document.getElementById("modal-question");
+        const modalPause = document.getElementById("modal-pause");
+        const modalResult = document.getElementById("modal-result");
+
+        [modalMenu, modalQ, modalPause, modalResult].forEach(m => m.classList.remove("active"));
+
+        if (nextState === "menu") {
+          hud.classList.remove("active");
+          touch.classList.remove("active");
+          modalMenu.classList.add("active");
+          this.audio.stopBgm();
+          this.renderMenuUI();
+        } else if (nextState === "playing") {
+          hud.classList.add("active");
+          touch.classList.add("active");
+          this.audio.startBgm();
+        } else if (nextState === "paused") {
+          hud.classList.add("active");
+          touch.classList.remove("active");
+          modalPause.classList.add("active");
+          this.audio.stopBgm();
+        } else if (nextState === "question") {
+          hud.classList.add("active");
+          touch.classList.remove("active");
+          modalQ.classList.add("active");
+        } else if (nextState === "level_complete" || nextState === "game_over" || nextState === "game_complete") {
+          hud.classList.add("active");
+          touch.classList.remove("active");
+          modalResult.classList.add("active");
+          this.audio.stopBgm();
+        }
+      }
+
+      startLevel(levelIndex, isFreshCampaign = false) {
+        this.audio.unlock();
+        if (isFreshCampaign) {
+          this.sessionLevelLearningScores = [0, 0, 0];
+          this.bonusScore = 0;
+        }
+        this.currentLevelIdx = levelIndex;
+        this.world = buildLevelWorld(levelIndex);
+        this.player = this.createFreshPlayer();
+        this.lives = 5;
+        this.levelLearningScore = 0;
+        this.levelElapsedSec = 0;
+        this.particles = [];
+        this.floatingTexts = [];
+        this.keys = { left: false, right: false, jump: false };
+
+        this.updateHUD();
+        this.transitionTo("playing");
+        this.showToast(`🎮 ${this.world.config.name} Bermula!`);
+      }
+
+      showToast(msg) {
+        const el = document.getElementById("toast-msg");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 70 + Math.random() * 140;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            size: 4 + Math.random() * 4,
+            color,
+            life: 0.55,
+            maxLife: 0.55
+          });
+        }
+      }
+
+      spawnFloatingText(x, y, text, color = "#fde047") {
+        this.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.05,
+          maxLife: 1.05
+        });
+      }
+
+      /* =======================================================================
+         EDUCATIONAL QUESTION MODAL FLOW (NO DUPLICATE POINTS)
+         ======================================================================= */
+      openQuestionModal(block) {
+        this.activeQuestionBlock = block;
+        this.questionAnsweredInThisVisit = false;
+        const qData = this.world.config.questions[block.id];
+
+        document.getElementById("q-badge-num").textContent = `Soalan ${block.id + 1} / 10`;
+        const statusBadge = document.getElementById("q-badge-status");
+        if (block.answered) {
+          statusBadge.textContent = "Sudah Dijawab ✓";
+          statusBadge.style.background = "#e2e8f0";
+        } else {
+          statusBadge.textContent = "+100 Markah Pertama";
+          statusBadge.style.background = "#dcfce7";
+        }
+
+        document.getElementById("q-prompt-text").textContent = qData.prompt;
+        document.getElementById("q-arabic-display").textContent = qData.display;
+
+        const hintBox = document.getElementById("q-hint-box");
+        hintBox.style.display = "none";
+        hintBox.textContent = `💡 Petunjuk: ${qData.hint}`;
+
+        const fbBox = document.getElementById("q-feedback-box");
+        fbBox.className = "feedback-banner";
+        fbBox.textContent = "";
+
+        const contBtn = document.getElementById("btn-q-continue");
+        contBtn.style.display = "none";
+
+        const optsContainer = document.getElementById("q-options-container");
+        optsContainer.innerHTML = "";
+
+        qData.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = optText;
+          btn.addEventListener("click", () => this.handleAnswerSelection(idx, btn));
+          optsContainer.appendChild(btn);
+        });
+
+        this.transitionTo("question");
+      }
+
+      handleAnswerSelection(selectedIdx, btnEl) {
+        if (this.questionAnsweredInThisVisit) return;
+        const block = this.activeQuestionBlock;
+        const qData = this.world.config.questions[block.id];
+        const fbBox = document.getElementById("q-feedback-box");
+        const contBtn = document.getElementById("btn-q-continue");
+        const allBtns = document.querySelectorAll("#q-options-container .option-btn");
+
+        if (selectedIdx === qData.answer) {
+          this.questionAnsweredInThisVisit = true;
+          btnEl.classList.add("correct");
+          allBtns.forEach(b => (b.disabled = true));
+          this.audio.playCorrect();
+
+          // Award 100 learning points ONLY if never answered before (strict anti-duplicate rule)
+          let pointMsg = "";
+          if (!block.answered) {
+            block.answered = true;
+            this.levelLearningScore += 100;
+            this.sessionLevelLearningScores[this.currentLevelIdx] = this.levelLearningScore;
+            pointMsg = " (+100 Markah Pembelajaran!)";
+            this.spawnParticles(block.x + 22, block.y, "#34d399", 18);
+            this.spawnFloatingText(block.x + 22, block.y - 12, "+100!", "#4ade80");
+          } else {
+            pointMsg = " (Ulang kaji berjaya!)";
+          }
+
+          // Unlock First Step Achievement
+          if (!this.saveData.achievements.first_step) {
+            this.saveData.achievements.first_step = true;
+            this.storage.save(this.saveData);
+            this.showToast("🏅 Pencapaian Dibuka: Langkah Pertama!");
+          }
+
+          fbBox.className = "feedback-banner show good";
+          fbBox.innerHTML = `🌟 <strong>Syabas! Jawapan Tepat!</strong>${pointMsg}<br>${qData.explanation}`;
+          contBtn.style.display = "inline-flex";
+          this.updateHUD();
+        } else {
+          // Gentle child-friendly corrective guidance; allows retry without duplicate points
+          block.firstAttemptClean = false;
+          btnEl.classList.add("wrong");
+          btnEl.disabled = true;
+          this.audio.playWrong();
+
+          fbBox.className = "feedback-banner show try";
+          fbBox.innerHTML = `💛 <strong>Hampir tepat! Cuba pilih jawapan lain ya.</strong><br>Petunjuk: ${qData.hint}`;
+        }
+      }
+
+      /* =======================================================================
+         PHYSICS, COLLISIONS & KURA-KURA OPPONENT HEURISTICS
+         ======================================================================= */
+      update(dt) {
+        this.totalTime += dt;
+
+        // Update particles & floating text even during subtle transitions
+        this.particles.forEach(p => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt;
+          p.life -= dt;
+        });
+        this.particles = this.particles.filter(p => p.life > 0);
+
+        this.floatingTexts.forEach(f => {
+          f.y -= 36 * dt;
+          f.life -= dt;
+        });
+        this.floatingTexts = this.floatingTexts.filter(f => f.life > 0);
+
+        // Freeze gameplay completely unless in 'playing' state
+        if (this.state !== "playing" || !this.world) return;
+
+        this.levelElapsedSec += dt;
+
+        // Block bump spring recovery
+        this.world.questionBlocks.forEach(b => {
+          if (b.bumpOffset > 0) b.bumpOffset = Math.max(0, b.bumpOffset - 65 * dt);
+        });
+        this.world.powerBlocks.forEach(b => {
+          if (b.bumpOffset > 0) b.bumpOffset = Math.max(0, b.bumpOffset - 65 * dt);
+        });
+
+        // Player timers & squash-and-stretch recovery
+        const p = this.player;
+        if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+        if (p.shieldTimer > 0) p.shieldTimer = Math.max(0, p.shieldTimer - dt);
+        if (p.superJumpTimer > 0) p.superJumpTimer = Math.max(0, p.superJumpTimer - dt);
+        p.scaleX += (1 - p.scaleX) * Math.min(1, dt * 14);
+        p.scaleY += (1 - p.scaleY) * Math.min(1, dt * 14);
+
+        // Horizontal movement with forgiving acceleration
+        const moveSpeed = 275;
+        if (this.keys.left && !this.keys.right) {
+          p.vx = -moveSpeed;
+          p.facing = -1;
+        } else if (this.keys.right && !this.keys.left) {
+          p.vx = moveSpeed;
+          p.facing = 1;
+        } else {
+          p.vx *= Math.pow(0.001, dt);
+          if (Math.abs(p.vx) < 6) p.vx = 0;
+        }
+
+        // Jump action (forgiving jump height: ~132px peak so all blocks at 115px are 100% reachable)
+        if (this.jumpPressedEdge && p.onGround) {
+          const jumpImpulse = p.superJumpTimer > 0 ? -720 : -625;
+          p.vy = jumpImpulse;
+          p.onGround = false;
+          p.scaleX = 0.82;
+          p.scaleY = 1.22;
+          this.audio.playJump();
+        }
+        this.jumpPressedEdge = false;
+
+        // Gravity
+        const gravity = 1480;
+        p.vy = Math.min(820, p.vy + gravity * dt);
+
+        // Step X & resolve horizontal collisions
+        p.x += p.vx * dt;
+        p.x = Math.max(8, Math.min(this.world.worldWidth - p.w - 8, p.x));
+        this.resolveHorizontalCollisions();
+
+        // Step Y & resolve vertical collisions (including hitting Question Blocks from below!)
+        const wasAirborne = !p.onGround;
+        p.y += p.vy * dt;
+        p.onGround = false;
+        this.resolveVerticalCollisions(wasAirborne);
+
+        // Pitfall check (falling into water/gap costs 1 life and respawns safely nearby)
+        if (p.y > 640) {
+          this.damagePlayer(true);
+        }
+
+        // Star collection
+        this.world.stars.forEach(st => {
+          if (st.collected) return;
+          const dx = (p.x + p.w / 2) - st.x;
+          const dy = (p.y + p.h / 2) - st.y;
+          if (dx * dx + dy * dy < (st.r + 22) * (st.r + 22)) {
+            st.collected = true;
+            this.bonusScore += 25;
+            this.audio.playStarCollect();
+            this.spawnParticles(st.x, st.y, "#fde047", 8);
+            this.spawnFloatingText(st.x, st.y - 10, "+25 ⭐", "#fde047");
+          }
+        });
+
+        // Update Kura-Kura patrol AI & player interactions
+        this.updateTurtles(dt);
+
+        // Check Goal Flagpole completion
+        const flag = this.world.flagpole;
+        if (p.x + p.w >= flag.x && p.x <= flag.x + 28) {
+          this.handleFlagReached();
+        }
+
+        this.updateHUD();
+      }
+
+      aabbOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      resolveHorizontalCollisions() {
+        const p = this.player;
+        const allSolids = [...this.world.platforms, ...this.world.questionBlocks, ...this.world.powerBlocks];
+        for (const box of allSolids) {
+          if (this.aabbOverlap(p, box)) {
+            if (p.vx > 0) {
+              p.x = box.x - p.w;
+            } else if (p.vx < 0) {
+              p.x = box.x + box.w;
+            }
+            p.vx = 0;
+          }
+        }
+      }
+
+      resolveVerticalCollisions(wasAirborne) {
+        const p = this.player;
+
+        // 1. Solid Platforms
+        for (const plat of this.world.platforms) {
+          if (this.aabbOverlap(p, plat)) {
+            if (p.vy > 0) {
+              p.y = plat.y - p.h;
+              p.vy = 0;
+              p.onGround = true;
+              if (wasAirborne) {
+                p.scaleX = 1.18;
+                p.scaleY = 0.84;
+              }
+            } else if (p.vy < 0) {
+              p.y = plat.y + plat.h;
+              p.vy = 0;
+            }
+          }
+        }
+
+        // 2. Educational Question Blocks
+        for (const qb of this.world.questionBlocks) {
+          if (this.aabbOverlap(p, qb)) {
+            if (p.vy > 0) {
+              p.y = qb.y - p.h;
+              p.vy = 0;
+              p.onGround = true;
+            } else if (p.vy < 0) {
+              // Head-bonked from below! Trigger question modal cleanly
+              p.y = qb.y + qb.h;
+              p.vy = 40;
+              qb.bumpOffset = 12;
+              this.audio.playBlockBump();
+              this.keys.left = false;
+              this.keys.right = false;
+              this.openQuestionModal(qb);
+              return;
+            }
+          }
+        }
+
+        // 3. Power-Up Blocks
+        for (const pb of this.world.powerBlocks) {
+          if (this.aabbOverlap(p, pb)) {
+            if (p.vy > 0) {
+              p.y = pb.y - p.h;
+              p.vy = 0;
+              p.onGround = true;
+            } else if (p.vy < 0) {
+              p.y = pb.y + pb.h;
+              p.vy = 40;
+              pb.bumpOffset = 12;
+              if (!pb.used) {
+                pb.used = true;
+                this.activatePowerup(pb);
+              } else {
+                this.audio.playBlockBump();
+              }
+            }
+          }
+        }
+      }
+
+      activatePowerup(pb) {
+        this.audio.playPowerup();
+        this.spawnParticles(pb.x + 21, pb.y, "#f472b6", 16);
+        if (pb.powerType === "shield") {
+          this.player.shieldTimer = 12;
+          this.showToast("⭐ Kuasa Perisai Bintang Aktif (12s)!");
+          this.spawnFloatingText(pb.x + 21, pb.y - 12, "PERISAI BINTANG!", "#fde047");
+        } else if (pb.powerType === "heart") {
+          if (this.lives < this.maxLives) {
+            this.lives++;
+            this.showToast("❤️ Nyawa Bertambah +1!");
+            this.spawnFloatingText(pb.x + 21, pb.y - 12, "+1 NYAWA ❤️", "#fb7185");
+          } else {
+            this.bonusScore += 100;
+            this.showToast("❤️ Nyawa Penuh! Bonus +100 Markah!");
+            this.spawnFloatingText(pb.x + 21, pb.y - 12, "+100 BONUS!", "#fb7185");
+          }
+        } else if (pb.powerType === "jump") {
+          this.player.superJumpTimer = 14;
+          this.showToast("🚀 Kuasa Lompat Tinggi Aktif (14s)!");
+          this.spawnFloatingText(pb.x + 21, pb.y - 12, "LOMPAT TINGGI!", "#38bdf8");
+        }
+      }
+
+      updateTurtles(dt) {
+        const p = this.player;
+        for (const t of this.world.turtles) {
+          if (!t.alive) continue;
+
+          if (t.squashedTimer > 0) {
+            t.squashedTimer -= dt;
+            if (t.squashedTimer <= 0) {
+              t.alive = false;
+            }
+            continue;
+          }
+
+          // Bounded patrol heuristic: reverse at platform edges or pipes
+          t.x += t.vx * dt;
+          if (t.x <= t.minX) {
+            t.x = t.minX;
+            t.vx = Math.abs(t.vx);
+          } else if (t.x + t.w >= t.maxX) {
+            t.x = t.maxX - t.w;
+            t.vx = -Math.abs(t.vx);
+          }
+
+          // Collision with player
+          if (this.aabbOverlap(p, t)) {
+            const playerBottomPrev = (p.y + p.h) - p.vy * dt;
+            const isStomp = p.vy > 0 && playerBottomPrev <= t.y + 16;
+
+            if (isStomp || p.shieldTimer > 0) {
+              // Defeat Kura-Kura!
+              t.squashedTimer = 0.28;
+              if (isStomp) {
+                p.vy = -380;
+                p.scaleX = 1.2;
+                p.scaleY = 0.82;
+              }
+              this.bonusScore += 50;
+              this.audio.playStomp();
+              this.spawnParticles(t.x + t.w / 2, t.y + 10, "#34d399", 12);
+              this.spawnFloatingText(t.x + t.w / 2, t.y - 8, "+50 🐢", "#6ee7b7");
+
+              this.saveData.turtlesStomped = (this.saveData.turtlesStomped || 0) + 1;
+              if (this.saveData.turtlesStomped >= 5 && !this.saveData.achievements.penakluk_kura) {
+                this.saveData.achievements.penakluk_kura = true;
+                this.showToast("🏅 Pencapaian Dibuka: Penakluk Kura-Kura!");
+              }
+              this.storage.save(this.saveData);
+            } else if (p.invulnTimer <= 0) {
+              // Hit from side/front: deduct 1 life
+              this.damagePlayer(false);
+            }
+          }
+        }
+      }
+
+      damagePlayer(fromPit) {
+        this.lives = Math.max(0, this.lives - 1);
+        this.audio.playHurt();
+        this.spawnParticles(this.player.x + 18, this.player.y + 24, "#fb7185", 16);
+
+        if (this.lives <= 0) {
+          this.updateHUD();
+          this.showResultModal("game_over");
+          return;
+        }
+
+        if (fromPit) {
+          // Respawn safely on nearest solid ground before the pit
+          this.player.x = Math.max(60, this.player.x - 160);
+          this.player.y = 220;
+          this.player.vx = 0;
+          this.player.vy = 0;
+        } else {
+          this.player.vy = -320;
+          this.player.vx = -this.player.facing * 180;
+        }
+        this.player.invulnTimer = 2.0;
+        this.showToast(`💔 Terlanggar Kura-Kura! Baki Nyawa: ${this.lives}/5`);
+        this.updateHUD();
+      }
+
+      handleFlagReached() {
+        const missingBlocks = this.world.questionBlocks.filter(b => !b.answered);
+        if (missingBlocks.length > 0) {
+          // Guide the student kindly to the exact missing question block number
+          const firstMissing = missingBlocks[0];
+          this.player.x = this.world.flagpole.x - this.player.w - 14;
+          this.player.vx = -160;
+          this.showToast(`📢 Sila jawab Soalan #${firstMissing.id + 1} dahulu (${10 - missingBlocks.length}/10 selesai)!`);
+          return;
+        }
+
+        // Level Completed!
+        this.audio.playLevelWin();
+        const timeBonus = Math.max(0, Math.round((180 - this.levelElapsedSec) * 2));
+        const lifeBonus = this.lives * 40;
+        this.bonusScore += timeBonus + lifeBonus;
+
+        const lvlNum = this.currentLevelIdx + 1;
+        this.sessionLevelLearningScores[this.currentLevelIdx] = this.levelLearningScore;
+
+        // Update best scores & unlock next level
+        if (this.levelLearningScore > (this.saveData.levelBestLearning[lvlNum] || 0)) {
+          this.saveData.levelBestLearning[lvlNum] = this.levelLearningScore;
+        }
+        const totalCombined = this.levelLearningScore + this.bonusScore;
+        if (totalCombined > (this.saveData.levelBestTotal[lvlNum] || 0)) {
+          this.saveData.levelBestTotal[lvlNum] = totalCombined;
+        }
+        if (lvlNum < 3 && this.saveData.unlockedLevel < lvlNum + 1) {
+          this.saveData.unlockedLevel = lvlNum + 1;
+        }
+
+        // Unlock stage achievements
+        if (lvlNum === 1) this.saveData.achievements.pakar_alif = true;
+        if (lvlNum === 2) this.saveData.achievements.lembah_sin = true;
+        if (lvlNum === 3) this.saveData.achievements.juara_hijaiyah = true;
+        if (this.levelLearningScore === 1000) {
+          this.saveData.achievements.tanpa_salah = true;
+        }
+        this.storage.save(this.saveData);
+
+        if (lvlNum < 3) {
+          this.showResultModal("level_complete", { timeBonus, lifeBonus });
+        } else {
+          this.showResultModal("game_complete", { timeBonus, lifeBonus });
+        }
+      }
+
+      /* =======================================================================
+         UI RENDERING & RESULT SUMMARY MODALS
+         ======================================================================= */
+      updateHUD() {
+        if (!this.world) return;
+        document.getElementById("hud-level").textContent = this.world.config.name;
+
+        let heartsStr = "";
+        for (let i = 0; i < this.maxLives; i++) {
+          heartsStr += i < this.lives ? "❤️" : "🤍";
+        }
+        document.getElementById("hud-hearts").textContent = heartsStr;
+
+        const pBadge = document.getElementById("hud-powerup");
+        if (this.player.shieldTimer > 0) {
+          pBadge.style.display = "flex";
+          pBadge.textContent = `⭐ Perisai (${Math.ceil(this.player.shieldTimer)}s)`;
+        } else if (this.player.superJumpTimer > 0) {
+          pBadge.style.display = "flex";
+          pBadge.textContent = `🚀 Lompat Tinggi (${Math.ceil(this.player.superJumpTimer)}s)`;
+        } else {
+          pBadge.style.display = "none";
+        }
+
+        const answeredCount = this.world.questionBlocks.filter(b => b.answered).length;
+        document.getElementById("hud-progress").textContent = `❓ Soalan: ${answeredCount}/10`;
+        document.getElementById("hud-score").textContent = `🏆 ${this.levelLearningScore + this.bonusScore}`;
+
+        const mins = String(Math.floor(this.levelElapsedSec / 60)).padStart(2, "0");
+        const secs = String(Math.floor(this.levelElapsedSec % 60)).padStart(2, "0");
+        document.getElementById("hud-timer").textContent = `⏱️ ${mins}:${secs}`;
+      }
+
+      showResultModal(mode, extra = {}) {
+        const emojiEl = document.getElementById("res-emoji");
+        const titleEl = document.getElementById("res-title");
+        const subEl = document.getElementById("res-subtitle");
+        const statsEl = document.getElementById("res-stats-box");
+        const nameEntry = document.getElementById("res-name-entry");
+        const actionsEl = document.getElementById("res-actions");
+
+        actionsEl.innerHTML = "";
+        nameEntry.style.display = "none";
+
+        const answeredCount = this.world.questionBlocks.filter(b => b.answered).length;
+        const totalLearningAll3 =
+          (this.saveData.levelBestLearning[1] || 0) +
+          (this.saveData.levelBestLearning[2] || 0) +
+          (this.saveData.levelBestLearning[3] || 0);
+
+        if (mode === "game_over") {
+          emojiEl.textContent = "🐢💫";
+          titleEl.textContent = "Jangan Putus Asa!";
+          subEl.textContent = "Nyawa anda telah habis. Mari cuba lagi dengan lebih berhati-hati!";
+          statsEl.innerHTML = `
+            <div>📘 Tahap: <strong>${this.world.config.name}</strong></div>
+            <div>✅ Soalan Selesai: <strong>${answeredCount} / 10</strong></div>
+            <div>🎓 Markah Pembelajaran Tahap: <strong>${this.levelLearningScore} / 1000</strong></div>
+            <div>⭐ Markah Bonus: <strong>${this.bonusScore}</strong></div>
+          `;
+          const retryBtn = this.makeBtn("🔄 Cuba Semula Tahap Ini", "btn-mint", () => this.startLevel(this.currentLevelIdx, false));
+          const menuBtn = this.makeBtn("🏠 Menu Utama", "btn-cream", () => this.transitionTo("menu"));
+          actionsEl.append(retryBtn, menuBtn);
+        } else if (mode === "level_complete") {
+          emojiEl.textContent = "🌟🎉";
+          titleEl.textContent = `Syabas! ${this.world.config.name} Selesai!`;
+          subEl.textContent = `Anda telah membuka ${EDUCATIONAL_LEVELS[this.currentLevelIdx + 1].name}!`;
+          statsEl.innerHTML = `
+            <div>🎓 Markah Pembelajaran (10/10): <strong>${this.levelLearningScore} / 1000</strong></div>
+            <div>⭐ Bonus Bintang & Kura-Kura: <strong>+${this.bonusScore - (extra.timeBonus || 0) - (extra.lifeBonus || 0)}</strong></div>
+            <div>⏱️ Bonus Masa & Baki Nyawa (${this.lives}❤️): <strong>+${(extra.timeBonus || 0) + (extra.lifeBonus || 0)}</strong></div>
+            <div style="border-top:2px dashed #cbd5e1; margin-top:6px; padding-top:6px; color:#059669;">
+              🏆 Jumlah Markah Keseluruhan: <strong>${this.levelLearningScore + this.bonusScore}</strong>
+            </div>
+          `;
+          const nextBtn = this.makeBtn(`Seterusnya: ${EDUCATIONAL_LEVELS[this.currentLevelIdx + 1].name} ➡️`, "btn-mint", () => {
+            this.startLevel(this.currentLevelIdx + 1, false);
+          });
+          const menuBtn = this.makeBtn("🏠 Menu Utama", "btn-cream", () => this.transitionTo("menu"));
+          actionsEl.append(nextBtn, menuBtn);
+        } else if (mode === "game_complete") {
+          emojiEl.textContent = "👑🏆🌟";
+          titleEl.textContent = "TAHNIAH! JUARA HURUF HIJAIYAH!";
+          subEl.textContent = "Anda berjaya menamatkan pengembaraan dari huruf Alif (ا) hingga Ya (ي)!";
+          statsEl.innerHTML = `
+            <div>📖 Penguasaan Lengkap: <strong>29 Huruf Hijaiyah (ا – ي)</strong></div>
+            <div>🎓 Jumlah Markah Pembelajaran (3 Tahap): <strong>${totalLearningAll3} / 3000</strong></div>
+            <div>⭐ Markah Bonus Terkumpul: <strong>${this.bonusScore}</strong></div>
+            <div style="border-top:2px dashed #cbd5e1; margin-top:6px; padding-top:6px; color:#e11d48;">
+              🏆 SKOR AKHIR JUARA: <strong>${totalLearningAll3 + this.bonusScore}</strong>
+            </div>
+          `;
+          nameEntry.style.display = "block";
+          this.pendingFinalRecord = {
+            learningScore: totalLearningAll3,
+            totalScore: totalLearningAll3 + this.bonusScore
+          };
+
+          const replayBtn = this.makeBtn("🔄 Main Semula Dari Tahap 1", "btn-mint", () => this.startLevel(0, true));
+          const menuBtn = this.makeBtn("🏠 Menu Utama", "btn-cream", () => this.transitionTo("menu"));
+          actionsEl.append(replayBtn, menuBtn);
+        }
+
+        this.transitionTo(mode);
+      }
+
+      makeBtn(label, styleClass, onClick) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `kawaii-btn ${styleClass}`;
+        b.textContent = label;
+        b.addEventListener("click", onClick);
+        return b;
+      }
+
+      renderMenuUI() {
+        // 1. Level Cards
+        const levelContainer = document.getElementById("level-cards-container");
+        levelContainer.innerHTML = "";
+        EDUCATIONAL_LEVELS.forEach((lvl, idx) => {
+          const isUnlocked = lvl.id <= this.saveData.unlockedLevel;
+          const bestLearn = this.saveData.levelBestLearning[lvl.id] || 0;
+          const card = document.createElement("div");
+          card.className = `level-card ${isUnlocked ? "" : "locked"}`;
+          card.innerHTML = `
+            <div>
+              <div style="font-size:1.8rem;">${isUnlocked ? (idx === 0 ? "🌱" : idx === 1 ? "🌸" : "👑") : "🔒"}</div>
+              <div style="font-weight:900; font-size:1.05rem; margin:4px 0;">${lvl.name}</div>
+              <div style="font-size:0.84rem; color:var(--ink-muted); font-weight:700;">${lvl.rangeLabel}</div>
+            </div>
+            <div style="font-size:0.84rem; font-weight:800; color:#059669;">
+              Rekod Belajar: ${bestLearn} / 1000
+            </div>
+          `;
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = `kawaii-btn btn-sm ${isUnlocked ? "btn-mint" : "btn-cream"}`;
+          playBtn.disabled = !isUnlocked;
+          playBtn.textContent = isUnlocked ? "▶️ Main Tahap Ini" : "🔒 Terkunci";
+          playBtn.addEventListener("click", () => this.startLevel(idx, idx === 0));
+          card.appendChild(playBtn);
+          levelContainer.appendChild(card);
+        });
+
+        // 2. Interactive Hijaiyah Alif-to-Ya Chart
+        const chartGrid = document.getElementById("hijaiyah-chart-grid");
+        chartGrid.innerHTML = "";
+        HIJAIYAH_LETTERS.forEach((item, idx) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "letter-tile";
+          tile.innerHTML = `<span class="ar">${item.ar}</span><span class="rumi">${item.order}. ${item.rumi}</span>`;
+          tile.addEventListener("click", () => {
+            this.audio.playLetterChime(idx);
+            this.showToast(`Huruf #${item.order}: ${item.ar} (${item.rumi})`);
+          });
+          chartGrid.appendChild(tile);
+        });
+
+        // 3. Achievements List
+        const achList = [
+          { key: "first_step", icon: "🌟", title: "Langkah Pertama", desc: "Jawab 1 soalan Hijaiyah dengan betul." },
+          { key: "pakar_alif", icon: "🌱", title: "Pakar Taman Alif", desc: "Tamatkan Tahap 1 (ا hingga ر)." },
+          { key: "lembah_sin", icon: "🌸", title: "Peneroka Lembah Sin", desc: "Tamatkan Tahap 2 (ز hingga ف)." },
+          { key: "juara_hijaiyah", icon: "👑", title: "Juara Alif Hingga Ya", desc: "Kuasai kesemua 3 tahap!" },
+          { key: "penakluk_kura", icon: "🐢", title: "Penakluk Kura-Kura", desc: "Kalahkan 5 kura-kura Kawaii." },
+          { key: "tanpa_salah", icon: "💯", title: "Skor Penuh 1000", desc: "Capai 1000 markah pembelajaran dalam satu tahap." }
+        ];
+        const achContainer = document.getElementById("achievements-container");
+        achContainer.innerHTML = "";
+        achList.forEach(a => {
+          const unlocked = Boolean(this.saveData.achievements[a.key]);
+          const el = document.createElement("div");
+          el.className = `badge-item ${unlocked ? "unlocked" : ""}`;
+          el.innerHTML = `
+            <div style="font-size:1.7rem;">${unlocked ? a.icon : "🔒"}</div>
+            <div>
+              <div style="font-weight:900; font-size:0.92rem;">${a.title}</div>
+              <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:700;">${a.desc}</div>
+            </div>
+          `;
+          achContainer.appendChild(el);
+        });
+
+        // 4. Local Leaderboard
+        const lbBody = document.getElementById("leaderboard-body");
+        lbBody.innerHTML = "";
+        const sorted = [...this.saveData.leaderboard].sort((a, b) => b.totalScore - a.totalScore).slice(0, 5);
+        sorted.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1}</strong></td>
+            <td><strong>${this.escapeHTML(row.name)}</strong></td>
+            <td>${row.learningScore} / 3000</td>
+            <td><strong>${row.totalScore}</strong></td>
+          `;
+          lbBody.appendChild(tr);
+        });
+      }
+
+      escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      /* =======================================================================
+         INPUT BINDINGS, RESIZE & REQUESTANIMATIONFRAME LOOP
+         ======================================================================= */
+      bindDOM() {
+        window.addEventListener("resize", () => this.handleResize());
+
+        // Keyboard controls
+        window.addEventListener("keydown", e => {
+          if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
+            if (this.state === "playing") e.preventDefault();
+          }
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") this.keys.left = true;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") this.keys.right = true;
+          if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") {
+            if (!this.keys.jump) this.jumpPressedEdge = true;
+            this.keys.jump = true;
+          }
+          if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+            if (this.state === "playing") this.transitionTo("paused");
+            else if (this.state === "paused") this.transitionTo("playing");
+          }
+        });
+
+        window.addEventListener("keyup", e => {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") this.keys.left = false;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") this.keys.right = false;
+          if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") this.keys.jump = false;
+        });
+
+        // Responsive Touch Buttons
+        const bindTouchHold = (el, keyName, isJump = false) => {
+          const start = e => {
+            e.preventDefault();
+            this.audio.unlock();
+            el.classList.add("pressed");
+            if (isJump && !this.keys[keyName]) this.jumpPressedEdge = true;
+            this.keys[keyName] = true;
+          };
+          const end = e => {
+            e.preventDefault();
+            el.classList.remove("pressed");
+            this.keys[keyName] = false;
+          };
+          el.addEventListener("touchstart", start, { passive: false });
+          el.addEventListener("touchend", end, { passive: false });
+          el.addEventListener("touchcancel", end, { passive: false });
+          el.addEventListener("mousedown", start);
+          el.addEventListener("mouseup", end);
+          el.addEventListener("mouseleave", end);
+        };
+
+        bindTouchHold(document.getElementById("touch-left"), "left", false);
+        bindTouchHold(document.getElementById("touch-right"), "right", false);
+        bindTouchHold(document.getElementById("touch-jump"), "jump", true);
+
+        // Menu Tabs
+        document.querySelectorAll("[data-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            this.audio.unlock();
+            const target = btn.getAttribute("data-tab");
+            document.querySelectorAll(".menu-tab").forEach(t => (t.style.display = "none"));
+            document.getElementById(target).style.display = "block";
+            document.querySelectorAll("[data-tab]").forEach(b => {
+              b.classList.remove("btn-mint");
+              b.classList.add("btn-cream");
+            });
+            btn.classList.remove("btn-cream");
+            btn.classList.add("btn-mint");
+          });
+        });
+
+        // Mute buttons (Menu + HUD)
+        const toggleMute = () => {
+          this.audio.setMuted(!this.audio.muted);
+          const label = this.audio.muted ? "🔇 Bunyi: Senyap" : "🔊 Bunyi: Hidup";
+          document.getElementById("btn-menu-mute").textContent = label;
+          document.getElementById("btn-hud-mute").textContent = this.audio.muted ? "🔇" : "🔊";
+        };
+        document.getElementById("btn-menu-mute").addEventListener("click", toggleMute);
+        document.getElementById("btn-hud-mute").addEventListener("click", toggleMute);
+
+        // Pause & Resume controls
+        document.getElementById("btn-hud-pause").addEventListener("click", () => {
+          if (this.state === "playing") this.transitionTo("paused");
+        });
+        document.getElementById("btn-resume").addEventListener("click", () => {
+          if (this.state === "paused") this.transitionTo("playing");
+        });
+        document.getElementById("btn-restart-level").addEventListener("click", () => {
+          this.startLevel(this.currentLevelIdx, false);
+        });
+        document.getElementById("btn-quit-menu").addEventListener("click", () => {
+          this.transitionTo("menu");
+        });
+
+        // Question Modal Hint & Continue
+        document.getElementById("btn-q-hint").addEventListener("click", () => {
+          document.getElementById("q-hint-box").style.display = "block";
+        });
+        document.getElementById("btn-q-continue").addEventListener("click", () => {
+          this.transitionTo("playing");
+        });
+
+        // Save to Local Leaderboard
+        document.getElementById("btn-save-lb").addEventListener("click", () => {
+          if (!this.pendingFinalRecord) return;
+          const rawName = document.getElementById("player-name-input").value.trim() || "Adik Pintar";
+          this.saveData.leaderboard.push({
+            name: rawName.slice(0, 16),
+            learningScore: this.pendingFinalRecord.learningScore,
+            totalScore: this.pendingFinalRecord.totalScore
+          });
+          this.saveData.leaderboard.sort((a, b) => b.totalScore - a.totalScore);
+          this.saveData.leaderboard = this.saveData.leaderboard.slice(0, 5);
+          this.storage.save(this.saveData);
+          document.getElementById("res-name-entry").style.display = "none";
+          this.showToast("🏆 Rekod Disimpan ke Papan Markah!");
+        });
+
+        // Reset save data
+        document.getElementById("btn-reset-save").addEventListener("click", () => {
+          this.saveData = this.storage.reset();
+          this.renderMenuUI();
+          this.showToast("🗑️ Rekod tempatan telah ditetapkan semula.");
+        });
+      }
+
+      handleResize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        this.renderer.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      startLoop() {
+        const step = timestamp => {
+          if (!this.lastFrameTime) this.lastFrameTime = timestamp;
+          const dt = Math.min(0.05, (timestamp - this.lastFrameTime) / 1000);
+          this.lastFrameTime = timestamp;
+
+          this.update(dt);
+
+          // Render active world or lively preview backdrop in menu
+          const previewWorld = this.world || buildLevelWorld(0);
+          this.renderer.render(
+            this.state,
+            previewWorld,
+            this.player,
+            this.particles,
+            this.floatingTexts,
+            this.totalTime
+          );
+
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+
+    // Initialize game once DOM is ready
+    window.addEventListener("DOMContentLoaded", () => {
+      window.hijaiyahGame = new GameController();
+    });
+  </script>
+</body>
+</html>
